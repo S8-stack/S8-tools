@@ -208,8 +208,11 @@ public class S8ModuleBuilder {
 		
 
 		DevToProdTransfer transfer = new DevToProdTransfer(targetName);
-
+		
 		transfer.copyFile("build.properties");
+		
+		transfer.copyAll("sources", "sources", 256);
+		
 		
 		if (transfer.isPresent(REPO_WEBSOURCES_PATHNAME)) {
 
