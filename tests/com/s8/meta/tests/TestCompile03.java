@@ -1,6 +1,7 @@
 package com.s8.meta.tests;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 import com.s8.meta.build.S8BuildException;
 import com.s8.meta.build.S8StackBuilder;
@@ -25,6 +26,8 @@ public class TestCompile03 {
 		S8StackBuilder stackBuilder = new S8StackBuilder("AV-app", true);
 		//S8StackBuilder stackBuilder = new S8StackBuilder("S8-core-web-xenon", true);
 		stackBuilder.build();
+
+		stackBuilder.getRootModuleBuilder().bash().generateExec(Path.of("/Users/pc/qx/s8/exec.sh"));
 	}
 
 }

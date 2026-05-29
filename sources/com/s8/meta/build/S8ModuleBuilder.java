@@ -273,7 +273,7 @@ public class S8ModuleBuilder {
 	}
 	
 
-	public S8ModuleBashGenerator getBash() {
+	public S8ModuleBashGenerator bash() {
 		if (bashGen == null) {
 			bashGen = new S8ModuleBashGenerator(this);
 		}

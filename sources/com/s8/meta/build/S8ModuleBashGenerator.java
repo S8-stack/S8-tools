@@ -21,7 +21,7 @@ public class S8ModuleBashGenerator {
 	}
 
 	
-	public void generate(Path path) throws S8BuildException, IOException {
+	public void generateExec(Path path) throws S8BuildException, IOException {
 		generate(S8Env.LOCAL.getProdRootPath().toString(), path);
 	}
 	
