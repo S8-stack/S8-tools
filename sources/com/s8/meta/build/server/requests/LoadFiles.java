@@ -1,4 +1,4 @@
-package com.s8.meta.build.agent.requests;
+package com.s8.meta.build.server.requests;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -7,11 +7,11 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Comparator;
 
-import com.s8.meta.build.agent.BufferUtilities;
-import com.s8.meta.build.agent.Status;
-import com.s8.meta.build.agent.responses.Response;
-import com.s8.meta.build.agent.responses.SendException;
-import com.s8.meta.build.agent.responses.SendOutput;
+import com.s8.meta.build.server.BufferUtilities;
+import com.s8.meta.build.server.Status;
+import com.s8.meta.build.server.responses.Response;
+import com.s8.meta.build.server.responses.SendException;
+import com.s8.meta.build.server.responses.SendOutput;
 
 /**
  * 

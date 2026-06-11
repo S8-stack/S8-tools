@@ -1,14 +1,14 @@
-package com.s8.meta.build.agent;
+package com.s8.meta.build.server;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.SocketChannel;
 
-import com.s8.meta.build.agent.requests.EchoMessage;
-import com.s8.meta.build.agent.requests.LoadFiles;
-import com.s8.meta.build.agent.requests.Request;
-import com.s8.meta.build.agent.responses.Response;
+import com.s8.meta.build.server.requests.EchoMessage;
+import com.s8.meta.build.server.requests.LoadFiles;
+import com.s8.meta.build.server.requests.Request;
+import com.s8.meta.build.server.responses.Response;
 
 
 /**

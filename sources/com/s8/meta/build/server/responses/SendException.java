@@ -1,13 +1,13 @@
-package com.s8.meta.build.agent.responses;
+package com.s8.meta.build.server.responses;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.s8.meta.build.agent.Head;
-import com.s8.meta.build.agent.Status;
-import com.s8.meta.build.agent.Utf8String;
+import com.s8.meta.build.server.Head;
+import com.s8.meta.build.server.Status;
+import com.s8.meta.build.server.Utf8String;
 
 /**
  * 

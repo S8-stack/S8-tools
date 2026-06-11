@@ -2,7 +2,7 @@ package com.s8.meta.tests;
 
 import java.io.IOException;
 
-import com.s8.meta.build.agent.AgentServer;
+import com.s8.meta.build.server.AgentServer;
 
 public class RunAgentServer02 {
 

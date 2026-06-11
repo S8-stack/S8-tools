@@ -1,4 +1,4 @@
-package com.s8.meta.build.agent;
+package com.s8.meta.build.server;
 
 import java.io.IOException;
 

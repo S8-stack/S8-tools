@@ -1,4 +1,4 @@
-package com.s8.meta.build.agent;
+package com.s8.meta.build.server;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;

@@ -1,11 +1,11 @@
-package com.s8.meta.build.agent.responses;
+package com.s8.meta.build.server.responses;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
-import com.s8.meta.build.agent.Head;
-import com.s8.meta.build.agent.Status;
+import com.s8.meta.build.server.Head;
+import com.s8.meta.build.server.Status;
 
 public class SendMessage extends Response {
 	

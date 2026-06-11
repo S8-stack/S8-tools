@@ -1,9 +1,9 @@
-package com.s8.meta.build.agent.requests;
+package com.s8.meta.build.server.requests;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
-import com.s8.meta.build.agent.responses.Response;
+import com.s8.meta.build.server.responses.Response;
 
 public abstract class Request {
 
