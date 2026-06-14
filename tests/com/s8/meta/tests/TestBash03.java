@@ -29,7 +29,7 @@ public class TestBash03 {
 		
 		S8StackBuilder stackBuilder = new S8StackBuilder(context, "AV-app");
 		//stackBuilder.build();
-		stackBuilder.getRootModuleBuilder().bash().generateExec(Path.of("/Users/pc/qx/s8/exec.sh"));
+		stackBuilder.getRootModuleBuilder().bash().generateExecFile(Path.of("/Users/pc/qx/s8/exec.sh"));
 	}
 
 }

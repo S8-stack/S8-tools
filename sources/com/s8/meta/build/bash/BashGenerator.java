@@ -15,6 +15,10 @@ import com.s8.meta.build.S8ModuleBuilder;
 import com.s8.meta.env.environment.S8Env;
 
 public class BashGenerator {
+	
+	
+	public final static String BASH_FILE_SUFFIX = "_exec.sh";
+	
 
 	public final S8ModuleBuilder moduleBuilder;
 
@@ -22,9 +26,40 @@ public class BashGenerator {
 		this.moduleBuilder = moduleBuilder;
 	}
 
+
+	/**
+	 * 
+	 * @param rootPathname
+	 * @param path
+	 * @throws S8BuildException
+	 * @throws IOException
+	 */
+	public void generateDefaultExecFile() throws S8BuildException, IOException {
+		generateExecFile(getDefaultExecFilePath());
+	}
 	
-	public void generateExec(Path path) throws S8BuildException, IOException {
-		generate(S8Env.LOCAL.getProdRootPath().toString(), path);
+	
+	
+	
+	
+	public Path getDefaultExecFilePath() throws S8BuildException, IOException {
+		return moduleBuilder.getProdRootPath().resolve(moduleBuilder.targetName + BASH_FILE_SUFFIX);
+	}
+
+	/**
+	 * 
+	 * @param rootPathname
+	 * @param path
+	 * @throws S8BuildException
+	 * @throws IOException
+	 */
+	public void generateExecFile(Path path) throws S8BuildException, IOException {
+		
+
+		String cmd = generateCommandLine();
+		
+		writeFile(cmd, path);
+		
 	}
 	
 	/**
@@ -34,8 +69,9 @@ public class BashGenerator {
 	 * @throws S8BuildException
 	 * @throws IOException
 	 */
-	public void generate(String rootPathname, Path path) throws S8BuildException, IOException {
+	private String generateCommandLine() throws S8BuildException, IOException {
 		
+		String rootPathname = S8Env.LOCAL.getProdRootPath().toString();
 		
 		StringBuilder bashBuilder = new StringBuilder();
 		
@@ -61,7 +97,11 @@ public class BashGenerator {
 		bashBuilder.append("MODULE_PATH=\"");
 		
 		String primaryTarget = moduleBuilder.targetName;
+		
+		/* primary */
 		bashBuilder.append("$ROOT/"+primaryTarget+"/classes/"+primaryTarget+".jar");
+		
+		/* and dependencies */
 		moduleBuilder.dependencies.forEachModule(target -> {
 			bashBuilder.append(':');
 			bashBuilder.append("$ROOT/"+target+"/classes/"+target+".jar");
@@ -81,17 +121,24 @@ public class BashGenerator {
 		String cmd = bashBuilder.toString();
 		
 		
+		return cmd;
+		
+	}
+	
+	
+	
+	public static void writeFile(String content, Path path) throws IOException {
+		
 		/* <output-section> */
 		FileChannel channel = FileChannel.open(path, new OpenOption[]{ 
 				StandardOpenOption.WRITE, StandardOpenOption.CREATE
 		});
 		CharsetEncoder encoder = StandardCharsets.UTF_8.newEncoder();
-		CharBuffer charBuffer = CharBuffer.wrap(cmd.toCharArray());
+		CharBuffer charBuffer = CharBuffer.wrap(content.toCharArray());
 		ByteBuffer byteBuffer = encoder.encode(charBuffer);
 		channel.write(byteBuffer);
 		channel.close();
 		/* </output-section> */
-		
 	}
 
 }

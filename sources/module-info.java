@@ -4,7 +4,7 @@
 /**
  * 
  */
-module S8metabuild {
+module com.s8.meta.build {
 	
 
 	exports com.s8.meta.build;

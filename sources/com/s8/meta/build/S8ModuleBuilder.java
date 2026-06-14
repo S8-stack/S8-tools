@@ -140,6 +140,14 @@ public class S8ModuleBuilder {
 		return hasDevSources && dependencies.isBuildable();
 	}
 
+	
+	/**
+	 * 
+	 * @return module prod path
+	 */
+	public Path getProdRootPath() {
+		return S8Env.LOCAL.getProdRootPath().resolve(targetName);
+	}
 
 
 	/**
