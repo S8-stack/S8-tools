@@ -1,4 +1,4 @@
-package com.s8.meta.build;
+package com.s8.meta.build.bash;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -10,13 +10,15 @@ import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
+import com.s8.meta.build.S8BuildException;
+import com.s8.meta.build.S8ModuleBuilder;
 import com.s8.meta.env.environment.S8Env;
 
-public class S8ModuleBashGenerator {
+public class BashGenerator {
 
 	public final S8ModuleBuilder moduleBuilder;
 
-	public S8ModuleBashGenerator(S8ModuleBuilder moduleBuilder) {
+	public BashGenerator(S8ModuleBuilder moduleBuilder) {
 		this.moduleBuilder = moduleBuilder;
 	}
 

@@ -107,12 +107,21 @@ public class S8ModuleDependencies {
 	 * @throws IOException
 	 */
 	public boolean isBuildable() throws S8BuildException, IOException {
+		BuildPolicy policy = context.getPolicy();
+		
 		build();
 		for(S8ModuleBuilder moduleBuilder : deepDependencies.values()) { 
-			if(moduleBuilder.isBuildRequired() && !moduleBuilder.isBuilt()) {
+			
+			/* build a module requires -at least- that every dependencies have been built */
+			if(!moduleBuilder.isBuilt() 
+					
+					/* BUT (not the end of the story), might has well require that the dependencies are freshly built */
+					|| policy.isBuildingRequired(moduleBuilder)) { 
+				
 				return false;
 			}
 		}
 		return true;
 	}
+	
 }

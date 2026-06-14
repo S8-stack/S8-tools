@@ -20,11 +20,10 @@ public class S8StackBuilder {
 	 * @throws S8BuildException
 	 * @throws IOException
 	 */
-	public S8StackBuilder(String rootTargetName, boolean isRebuildForced) throws S8BuildException, IOException {
+	public S8StackBuilder(S8BuildContext context, String rootTargetName) throws S8BuildException, IOException {
 		super();
-		
-		context = new S8BuildContext(isRebuildForced);
-		rootModuleBuilder = context.get(rootTargetName);
+		this.context = context;
+		this.rootModuleBuilder = context.get(rootTargetName);
 	}
 
 
@@ -40,16 +39,18 @@ public class S8StackBuilder {
 
 		Queue<S8ModuleBuilder> unbuilt = new LinkedList<>();
 		
+		BuildPolicy policy = context.getPolicy();
+		
 		unbuilt.add(rootModuleBuilder);
 		rootModuleBuilder.dependencies.forEachModule(dependency -> {
-			if(dependency.isBuildRequired()) { unbuilt.add(dependency); }
+			if(policy.isBuildingRequired(dependency)) { unbuilt.add(dependency); }
 		});
 		
 		
 
 		while (!unbuilt.isEmpty()) {
 			S8ModuleBuilder moduleBuilder = unbuilt.poll();
-			if(moduleBuilder.isBuildRequired()) {
+			if(policy.isBuildingRequired(moduleBuilder)) {
 				if (moduleBuilder.isBuildable()) {
 					moduleBuilder.build();
 				} 

@@ -2,14 +2,17 @@ package com.s8.meta.build;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Map.Entry;
 
+import com.s8.meta.build.bash.BashGenerator;
+import com.s8.meta.build.classpath.ClassPathGen;
 import com.s8.meta.build.cmd.S8CmdException;
 import com.s8.meta.build.cmd.S8CommandLauncher;
 import com.s8.meta.build.env.S8BuildEnvironment;
 import com.s8.meta.build.io.DevToProdTransfer;
+import com.s8.meta.build.io.IoUtilities;
 import com.s8.meta.build.props.S8ModuleBuildProps;
 import com.s8.meta.env.environment.S8Env;
+import com.s8.meta.env.environment.S8Mode;
 
 /**
  * 
@@ -35,24 +38,67 @@ public class S8ModuleBuilder {
 	
 	public final S8BuildContext context;
 	
+
 	public final String targetName;
+	
+	public final String javaName;
 	
 
 	
 	private final S8ModuleBuildProps props;
 	
-	private final boolean isBuildRequired;
 	
 	public final S8ModuleDependencies dependencies;
 
-	private S8ModuleBashGenerator bashGen;
+	public final BashGenerator bashGen;
+	
+	public final  ClassPathGen classPathGen;
 
-	private String javaName;
 
 
+	
+	
+	public static S8ModuleBuilder build(S8BuildContext context, String targetName) throws S8BuildException, IOException {
+		
+		boolean hasDevSources = false;
+		boolean hasProdClasses = false;
+		
+		S8ModuleBuildProps props = null;
+		
+		/* determine if building module is required */
+		if(IoUtilities.hasDevSources(targetName)) {
+			props = S8ModuleBuildProps.load(S8Mode.DEV, targetName);
+			hasDevSources = true;
+		}
+		
+		if(IoUtilities.hasProdClasses(targetName)) {
+			if(props == null) { props = S8ModuleBuildProps.load(S8Mode.PROD, targetName); }
+			hasProdClasses = true;
+		}
+		
+		if(props == null) { throw new S8BuildException("Missing dependency : "+targetName); }
+		
+		if (props.getTargetName() == null) {
+			throw new S8BuildException("[S8ModuleBuilder] config declared module name MUST be non-null.");
+		}
+
+		if (!props.getTargetName().equals(targetName)) {
+			throw new S8BuildException("[S8ModuleBuilder] config declared module name (" + props.getTargetName()
+					+ ") is conflicting with " + "prompted name (" + targetName + ").");
+		}
+		
+		System.out.println(targetName + " module : config file loaded");
+		
+		return new S8ModuleBuilder(context, props, hasDevSources, hasProdClasses);
+		
+	}
+	
+	
+	private boolean hasDevSources = false;
+	
+	private boolean hasProdClasses = false;
 
 	private boolean isBuilt = false;
-	
 	
 
 	/**
@@ -63,44 +109,25 @@ public class S8ModuleBuilder {
 	 * @throws S8BuildException
 	 * @throws IOException 
 	 */
-	public S8ModuleBuilder(S8BuildContext context, String targetName, S8ModuleBuildProps props, boolean isBuildRequired) throws S8BuildException, IOException {
+	public S8ModuleBuilder(S8BuildContext context, S8ModuleBuildProps props, boolean hasDevSources, boolean hasProdClasses) throws S8BuildException, IOException {
 		super();
 
 		this.context = context;
-		this.targetName = targetName;
 		this.props = props;
-		this.isBuildRequired = isBuildRequired;
+		this.targetName = props.getTargetName();
+		this.javaName = props.getJavaName();
+		this.hasDevSources = hasDevSources;
+		this.hasProdClasses = hasProdClasses;
+		
 		
 		dependencies = new S8ModuleDependencies(context, this);
 		
-		initialize();
-	}
-	
-	
-	
-	private void initialize() throws S8BuildException, IOException {
+		classPathGen = new ClassPathGen(this);
 		
-		if (props.getTargetName() == null) {
-			throw new S8BuildException("[S8ModuleBuilder] config declared module name MUST be non-null.");
-		}
-
-		if (!props.getTargetName().equals(targetName)) {
-			throw new S8BuildException("[S8ModuleBuilder] config declared module name (" + props.getTargetName()
-					+ ") is conflicting with " + "prompted name (" + targetName + ").");
-		}
-
-		this.javaName = props.getJavaName();
-
-		System.out.println(targetName + " module : config file loaded");
-		/* </load config> */
+		bashGen = new BashGenerator(this);
 	}
-
-
 	
 	
-	public boolean isBuildRequired() {
-		return isBuildRequired;
-	}
 	
 
 
@@ -110,7 +137,7 @@ public class S8ModuleBuilder {
 	
 
 	public boolean isBuildable() throws S8BuildException, IOException {
-		return dependencies.isBuildable();
+		return hasDevSources && dependencies.isBuildable();
 	}
 
 
@@ -165,7 +192,7 @@ public class S8ModuleBuilder {
 		 * <arg value="--module" /> <arg value="${module}" />
 		 */
 
-		String moduleClassPath = buildModuleClassPath();
+		String moduleClassPath = classPathGen.buildClassPath();
 
 		String javaHome = S8BuildEnvironment.LOCAL.getJavaHome();
 
@@ -235,48 +262,13 @@ public class S8ModuleBuilder {
 		System.out.println("---- </building module: " + targetName + " > ----\n\n");
 
 		isBuilt = true;
+		hasProdClasses = true;
 	}
 	
 
-	
-	/**
-	 * 
-	 * @return
-	 */
-	public boolean isBuilt() {
-		return isBuilt;
-	}
-	
-	
 
-	private String buildModuleClassPath() throws S8BuildException, IOException {
-		
-		
-		StringBuilder classPathBuilder = new StringBuilder();
 
-		int n = dependencies.getNumber(), i = 0;
-		
-		for (Entry<String, S8ModuleBuilder> entry : dependencies.set()) {
-
-			String dependencyTargetName = entry.getKey();
-			
-			String dependencyPath = S8Env.LOCAL.getProdRootPath().resolve(dependencyTargetName)
-					.resolve(STACK_CLASSES_PATHNAME).resolve(dependencyTargetName + JAR_EXTENSION).toString();
-
-			classPathBuilder.append(dependencyPath);
-			if (i < n - 1) {
-				classPathBuilder.append(":");
-			}
-			i++;
-		}
-		return classPathBuilder.toString();
-	}
-	
-
-	public S8ModuleBashGenerator bash() {
-		if (bashGen == null) {
-			bashGen = new S8ModuleBashGenerator(this);
-		}
+	public BashGenerator bash() {
 		return bashGen;
 	}
 
@@ -287,13 +279,20 @@ public class S8ModuleBuilder {
 	}
 
 
-
-	public boolean isRebuildForced() {
-		return context.isRebuildForced();
+	
+	public boolean hasDevSources() {
+		return hasDevSources;
 	}
 	
+	public boolean hasProdClasses() {
+		return hasProdClasses;
+	}
 
-	
+
+	public boolean isBuilt() {
+		return isBuilt;
+	}
+
 	
 
 }
