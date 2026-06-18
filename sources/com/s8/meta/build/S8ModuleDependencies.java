@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public class S8ModuleDependencies {
@@ -93,6 +94,18 @@ public class S8ModuleDependencies {
 	public Set<Entry<String, S8ModuleBuilder>> set() throws S8BuildException, IOException{
 		build();
 		return deepDependencies.entrySet();
+	}
+	
+	
+	/**
+	 * 
+	 * @return
+	 * @throws S8BuildException
+	 * @throws IOException
+	 */
+	public void forEach(BiConsumer<String, S8ModuleBuilder> consumer) throws S8BuildException, IOException{
+		build();
+		deepDependencies.forEach(consumer);
 	}
 	
 	

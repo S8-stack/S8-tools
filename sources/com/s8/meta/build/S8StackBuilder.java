@@ -78,12 +78,22 @@ public class S8StackBuilder {
 	
 	
 	
-	private static String generateTrace(Queue<S8ModuleBuilder> queue) {
+	private static String generateTrace(Queue<S8ModuleBuilder> queue) throws S8BuildException, IOException {
 		StringBuilder b = new StringBuilder();
 		boolean isFirst = true;
 		for(S8ModuleBuilder m : queue) { 
 			if(!isFirst) { b.append(", "); }
 			b.append(m.targetName);
+			m.dependencies.forEach((name, dependency) -> {
+				b.append(name);
+				b.append("(isBuildable:");
+				try {
+					b.append(dependency.isBuildable());
+				} catch (S8BuildException | IOException e) {
+					e.printStackTrace();
+				}
+				b.append(")");
+			});
 			isFirst = false;
 		}
 		return b.toString();
