@@ -76,6 +76,8 @@ public class S8ModuleBuilder {
 			hasProdClasses = true;
 		}
 		
+		if(!hasDevSources && !hasProdClasses) { throw new S8BuildException("Unbuildable module, no sources nor classes : "+targetName); }
+		
 		if(props == null) { throw new S8BuildException("Missing dependency : "+targetName); }
 		
 		if (props.getTargetName() == null) {
