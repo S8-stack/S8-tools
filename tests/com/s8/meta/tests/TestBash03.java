@@ -28,8 +28,9 @@ public class TestBash03 {
 		S8BuildContext context = new S8BuildContext(BuildPolicy.FORCE_REBUILD);
 		
 		S8StackBuilder stackBuilder = new S8StackBuilder(context, "AV-app");
-		//stackBuilder.build();
-		stackBuilder.getRootModuleBuilder().bash().generateExecFile(Path.of("/Users/pc/qx/s8/exec.sh"));
+		stackBuilder.build();
+		
+		context.getModuleBuilder("AV-app").bash().generateExecFile(Path.of("/Users/pc/qx/s8/exec.sh"));
 	}
 
 }

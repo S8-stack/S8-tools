@@ -30,7 +30,7 @@ public class S8BuildContext {
 	 * @throws S8BuildException
 	 * @throws IOException
 	 */
-	public S8ModuleBuilder get(String targetName) throws S8BuildException, IOException {
+	public S8ModuleBuilder getModuleBuilder(String targetName) throws S8BuildException, IOException {
 		return map.computeIfAbsent(targetName, name -> {
 			try {
 				return S8ModuleBuilder.build(this,targetName);

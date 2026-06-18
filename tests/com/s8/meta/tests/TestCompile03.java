@@ -33,7 +33,7 @@ public class TestCompile03 {
 		//S8StackBuilder stackBuilder = new S8StackBuilder("S8-core-web-xenon", true);
 		stackBuilder.build();
 
-		stackBuilder.getRootModuleBuilder().bash().generateExecFile(Path.of("/Users/pc/qx/s8/exec.sh"));
+		context.getModuleBuilder("AV-app").bash().generateExecFile(Path.of("/Users/pc/qx/s8/exec.sh"));
 	}
 
 }

@@ -57,7 +57,7 @@ public class S8ModuleDependencies {
 				for(String dep : toBeExplored) {
 					if(!deepDependencies.containsKey(dep)) {
 						
-						S8ModuleBuilder moduleBuilder = context.get(dep);
+						S8ModuleBuilder moduleBuilder = context.getModuleBuilder(dep);
 						deepDependencies.put(dep, moduleBuilder);
 						for(String subDep : moduleBuilder.dependencies.getDirectDependencies()) { next.add(subDep); }
 						
