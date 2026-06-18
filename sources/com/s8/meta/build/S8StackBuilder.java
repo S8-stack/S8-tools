@@ -27,6 +27,8 @@ public class S8StackBuilder {
 	}
 
 
+	
+	public final static int MAX_NB_DEPENDENCIES_STEPS = 8192;
 
 
 	/**
@@ -48,7 +50,8 @@ public class S8StackBuilder {
 		
 		
 
-		while (!unbuilt.isEmpty()) {
+		int iStep = 0;
+		while (!unbuilt.isEmpty() && iStep++ < MAX_NB_DEPENDENCIES_STEPS) {
 			S8ModuleBuilder moduleBuilder = unbuilt.poll();
 			if(policy.isBuildingRequired(moduleBuilder)) {
 				if (moduleBuilder.isBuildable()) {
@@ -57,7 +60,11 @@ public class S8StackBuilder {
 				else if (!moduleBuilder.isBuilt()) {
 					unbuilt.add(moduleBuilder);
 				}	
-			}			
+			}
+		}
+		
+		if(iStep >= MAX_NB_DEPENDENCIES_STEPS) {
+			throw new S8BuildException("Failed to resolve dependencies of the following modules: " + generateTrace(unbuilt));
 		}
 	}
 
@@ -68,6 +75,19 @@ public class S8StackBuilder {
 		return rootModuleBuilder;
 	}
 	
+	
+	
+	
+	private static String generateTrace(Queue<S8ModuleBuilder> queue) {
+		StringBuilder b = new StringBuilder();
+		boolean isFirst = true;
+		for(S8ModuleBuilder m : queue) { 
+			if(!isFirst) { b.append(", "); }
+			b.append(m.targetName);
+			isFirst = false;
+		}
+		return b.toString();
+	}
 	
 
 }
