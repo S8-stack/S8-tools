@@ -120,18 +120,22 @@ public class S8ModuleDependencies {
 	 * @throws IOException
 	 */
 	public boolean isBuildable() throws S8BuildException, IOException {
+		
+		/* build dependencencies */
+		build();
+		
 		BuildPolicy policy = context.getPolicy();
 		
-		build();
 		for(S8ModuleBuilder moduleBuilder : deepDependencies.values()) { 
 			
 			/* build a module requires -at least- that every dependencies have been built */
-			if(!moduleBuilder.isBuilt() 
-					
-					/* BUT (not the end of the story), might has well require that the dependencies are freshly built */
-					|| policy.isBuildingRequired(moduleBuilder)) { 
-				
-				return false;
+			if(moduleBuilder.hasDevSources() && policy.isBuildingRequired(moduleBuilder)) {
+				if(moduleBuilder.isBuilt()) { return false; } /* otherwise, ok */
+			}
+			/* BUT (not the end of the story), might has well require that the dependencies are freshly built */
+			/* -- || policy.isBuildingRequired(moduleBuilder) */
+			else {
+				if(!moduleBuilder.hasProdClasses()) { return false; } /* otherwise, ok */
 			}
 		}
 		return true;
