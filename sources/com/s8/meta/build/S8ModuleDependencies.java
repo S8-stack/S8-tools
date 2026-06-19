@@ -42,7 +42,7 @@ public class S8ModuleDependencies {
 	public final static int MAX_DEPTH = 1024;
 
 	
-	private void build() throws S8BuildException, IOException {
+	private void explore() throws S8BuildException, IOException {
 		if(deepDependencies == null) {
 			deepDependencies = new HashMap<String, S8ModuleBuilder>();
 			
@@ -74,13 +74,13 @@ public class S8ModuleDependencies {
 	}
 	
 	public void forEachTargetName(Consumer<String> consumer) throws S8BuildException, IOException {
-		build();
+		explore();
 		deepDependencies.forEach((key, _) -> consumer.accept(key));
 	}
 	
 	
 	public void forEachModule(Consumer<S8ModuleBuilder> consumer) throws S8BuildException, IOException {
-		build();
+		explore();
 		deepDependencies.forEach((_, value) -> consumer.accept(value));
 	}
 	
@@ -92,7 +92,7 @@ public class S8ModuleDependencies {
 	 * @throws IOException
 	 */
 	public Set<Entry<String, S8ModuleBuilder>> set() throws S8BuildException, IOException{
-		build();
+		explore();
 		return deepDependencies.entrySet();
 	}
 	
@@ -104,7 +104,7 @@ public class S8ModuleDependencies {
 	 * @throws IOException
 	 */
 	public void forEach(BiConsumer<String, S8ModuleBuilder> consumer) throws S8BuildException, IOException{
-		build();
+		explore();
 		deepDependencies.forEach(consumer);
 	}
 	
@@ -122,15 +122,15 @@ public class S8ModuleDependencies {
 	public boolean isBuildable() throws S8BuildException, IOException {
 		
 		/* build dependencencies */
-		build();
+		explore();
 		
 		BuildPolicy policy = context.getPolicy();
 		
 		for(S8ModuleBuilder moduleBuilder : deepDependencies.values()) { 
 			
 			/* build a module requires -at least- that every dependencies have been built */
-			if(moduleBuilder.hasDevSources() && policy.isBuildingRequired(moduleBuilder)) {
-				if(moduleBuilder.isBuilt()) { return false; } /* otherwise, ok */
+			if(policy.isBuildingRequired(moduleBuilder)) {
+				if(!moduleBuilder.isBuilt()) { return false; } /* otherwise, ok */
 			}
 			/* BUT (not the end of the story), might has well require that the dependencies are freshly built */
 			/* -- || policy.isBuildingRequired(moduleBuilder) */
