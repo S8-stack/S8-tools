@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import com.s8.meta.build.bash.BashGenerator;
 import com.s8.meta.build.classpath.ClassPathGen;
 import com.s8.meta.build.cmd.S8CmdException;
+import com.s8.meta.build.cmd.S8CmdOutput;
 import com.s8.meta.build.cmd.S8CommandLauncher;
 import com.s8.meta.build.env.S8BuildEnvironment;
 import com.s8.meta.build.io.DevToProdTransfer;
@@ -206,10 +207,17 @@ public class S8ModuleBuilder {
 
 		String javaHome = S8BuildEnvironment.LOCAL.getJavaHome();
 
-		cmd.run(javaHome + "/bin/javac",
+		S8CmdOutput compileOutput = cmd.run(javaHome + "/bin/javac",
 				// path.toFile().getPath(), /* , dir="${basedir}"> */
 				"--module-path", moduleClassPath, // "${dependencies}" />
-				"-d", CLASSES_PATH, "--module-source-path", SOURCES_PATH, "--module", javaName).print("compile");
+				"-d", CLASSES_PATH, "--module-source-path", SOURCES_PATH, "--module", javaName);
+		
+		compileOutput.print("Compile sources");
+		
+		if(compileOutput.exitValue != 0) {
+			throw new S8BuildException(compileOutput.errorMessage);
+		}
+		
 
 		/*
 		 * <target name="package-jar" depends="compile"> <exec
@@ -238,8 +246,16 @@ public class S8ModuleBuilder {
 		 */
 		// jar cfm myapp.jar meta-inf/MANIFEST.MF -C classes .
 
-		cmd.run(javaHome + "/bin/jar", "cfm", jarAbsolutePathname, // "${dependencies}" />
-				"forge/meta-inf/MANIFEST.MF", "-C", "forge/classes/" + javaName, ".").print("create jar");
+		S8CmdOutput jarBuildOutput = cmd.run(javaHome + "/bin/jar", "cfm", jarAbsolutePathname, // "${dependencies}" />
+				"forge/meta-inf/MANIFEST.MF", "-C", "forge/classes/" + javaName, ".");
+		
+		
+		jarBuildOutput.print("create jar");
+		
+		if(jarBuildOutput.exitValue != 0) {
+			throw new S8BuildException(compileOutput.errorMessage);
+		}
+		
 
 		/* <web-sources> */
 		

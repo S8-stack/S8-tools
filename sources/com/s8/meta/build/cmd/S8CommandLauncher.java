@@ -121,7 +121,7 @@ public class S8CommandLauncher {
 
 
 
-	public CmdOutput run(String... commandWords) throws IOException {
+	public S8CmdOutput run(String... commandWords) throws IOException {
 
 		try {
 			ProcessBuilder processBuilder = new ProcessBuilder(commandWords);
@@ -140,13 +140,13 @@ public class S8CommandLauncher {
 			p.waitFor();
 
 
-			return new CmdOutput(
+			return new S8CmdOutput(
 					p.exitValue(), 
 					readMessage(p.getInputStream()),
 					readMessage(p.getErrorStream()));
 
 		} catch (InterruptedException e) {
-			return new CmdOutput(
+			return new S8CmdOutput(
 					-64, 
 					"",
 					"Interrupted : "+e.getMessage());
@@ -154,33 +154,6 @@ public class S8CommandLauncher {
 
 
 	}
-
-	public class CmdOutput {
-		public final int exitValue;
-		public final String inputMessage;
-		public final String errorMessage;
-
-		public CmdOutput(int exitValue, String inputMessage, String errorMessage) {
-			super();
-			this.exitValue = exitValue;
-			this.inputMessage = inputMessage;
-			this.errorMessage = errorMessage;
-		}
-
-		public void print(String name) {
-			if(exitValue == 0) {
-				System.out.println(name + " successful : (exit code = "+exitValue+")");
-				if(inputMessage != null) { System.out.println(inputMessage); }
-				if(errorMessage != null) { System.out.println(errorMessage); }
-			}
-			else {
-				System.out.println(name + " failed : (exit code = "+exitValue+")");
-				if(inputMessage != null) { System.out.println(inputMessage); }
-				if(errorMessage != null) { System.err.println(errorMessage); }	
-			}
-		}
-	}
-
 
 	private static String readMessage(InputStream inputStream) throws IOException {
 		String line = null;
