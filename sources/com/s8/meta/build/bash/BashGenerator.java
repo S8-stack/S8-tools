@@ -6,6 +6,7 @@ import java.nio.CharBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -128,6 +129,10 @@ public class BashGenerator {
 	
 	
 	public static void writeFile(String content, Path path) throws IOException {
+		
+		
+		/* delete files if exists */
+		Files.deleteIfExists(path);
 		
 		/* <output-section> */
 		FileChannel channel = FileChannel.open(path, new OpenOption[]{ 
