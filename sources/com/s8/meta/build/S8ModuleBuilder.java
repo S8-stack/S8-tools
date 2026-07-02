@@ -266,6 +266,11 @@ public class S8ModuleBuilder {
 		
 		transfer.copyAll("sources", "sources", 256);
 		
+		/* transfer guidelines if present */
+		if(transfer.isPresent("guidelines")) {
+			transfer.copyAll("guidelines", "guidelines", 256);	
+		}
+		
 		
 		if (transfer.isPresent(REPO_WEBSOURCES_PATHNAME)) {
 
