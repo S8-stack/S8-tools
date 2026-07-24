@@ -83,7 +83,7 @@ public class S8StackBuilder {
 		}
 
 		if(iStep >= MAX_NB_DEPENDENCIES_STEPS) {
-			throw new S8BuildException("Failed to resolve dependencies of the following modules: " + generateTrace(unbuilt));
+			throw new S8BuildException("Failed to resolve dependencies of the following modules (circular depdendencies?) : " + generateTrace(unbuilt));
 		}
 	}
 
@@ -101,13 +101,20 @@ public class S8StackBuilder {
 			b.append(m.targetName);
 			m.dependencies.forEach((name, dependency) -> {
 				b.append(name);
-				b.append("(isBuildable:");
+				b.append(":\n");
+				
+				b.append("\t - isBuilt:");
+				b.append(dependency.isBuilt());
+				b.append("\n");
+				
+				b.append("\t - isBuildable:");
 				try {
 					b.append(dependency.isBuildable());
 				} catch (S8BuildException | IOException e) {
 					e.printStackTrace();
 				}
-				b.append(")");
+				b.append("\n\n");
+				
 			});
 			isFirst = false;
 		}
