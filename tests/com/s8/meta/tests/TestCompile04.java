@@ -25,7 +25,7 @@ public class TestCompile04 {
 		//for(String target : targets) { new S8ModuleBuilder(target).build(); }
 		
 
-		S8BuildContext context = new S8BuildContext(BuildPolicy.FORCE_REBUILD);
+		S8BuildContext context = new S8BuildContext(BuildPolicy.UPDATE_DEPENDENCIES);
 		
 		S8StackBuilder stackBuilder = new S8StackBuilder(context, "S8-base-io-JSON");
 		//S8StackBuilder stackBuilder = new S8StackBuilder("S8-core-web-xenon", true);
