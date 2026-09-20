@@ -2,11 +2,11 @@ package com.s8.meta.tests;
 
 import java.io.IOException;
 
-import com.s8.tool.build.BuildPolicy;
-import com.s8.tool.build.S8BuildContext;
-import com.s8.tool.build.S8BuildException;
-import com.s8.tool.build.S8StackBuilder;
-import com.s8.tool.build.cmd.S8CmdException;
+import com.s8.tools.BuildPolicy;
+import com.s8.tools.S8BuildContext;
+import com.s8.tools.S8BuildException;
+import com.s8.tools.S8StackBuilder;
+import com.s8.tools.cmd.S8CmdException;
 
 public class TestCompile04 {
 

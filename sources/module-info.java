@@ -7,14 +7,13 @@
 module com.s8.tools {
 	
 
-	exports com.s8.tool.build;
-	exports com.s8.tool.build.bash;
-	exports com.s8.tool.build.classpath;
-	exports com.s8.tool.build.cmd;
-	exports com.s8.tool.build.env;
-	exports com.s8.tool.build.git;
-	exports com.s8.tool.build.io;
-	exports com.s8.tool.build.props;
+	exports com.s8.tools;
+	exports com.s8.tools.bash;
+	exports com.s8.tools.classpath;
+	exports com.s8.tools.cmd;
+	exports com.s8.tools.env;
+	exports com.s8.tools.git;
+	exports com.s8.tools.io;
+	exports com.s8.tools.props;
 	
-	requires transitive com.s8.meta.env;
 }
