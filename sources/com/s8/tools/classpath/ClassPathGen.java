@@ -3,7 +3,7 @@ package com.s8.tools.classpath;
 import java.io.IOException;
 import java.util.Map.Entry;
 
-import com.s8.meta.env.environment.S8Env;
+import com.s8.meta.aluminium.environment.S8Env;
 import com.s8.tools.S8BuildException;
 import com.s8.tools.S8ModuleDependencies;
 import com.s8.tools.S8ModuleHandler;

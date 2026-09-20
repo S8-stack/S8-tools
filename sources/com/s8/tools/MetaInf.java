@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.s8.meta.env.environment.S8Mode;
+import com.s8.api.meta.S8Mode;
 import com.s8.tools.io.FormattedFileWriter;
 
 /**
