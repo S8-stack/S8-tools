@@ -3,7 +3,7 @@ package com.s8.meta.tests;
 import java.io.IOException;
 import java.nio.file.Path;
 
-import com.s8.tools.io.FormattedFileWriter;
+import com.s8.tool.build.io.FormattedFileWriter;
 
 public class TestFileWriter {
 
