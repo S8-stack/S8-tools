@@ -10,20 +10,16 @@ import java.util.Properties;
 
 import com.s8.meta.build.S8BuildException;
 import com.s8.meta.env.environment.S8Env;
-import com.s8.meta.env.environment.S8Mode;
 
 /**
  * 
  */
-public class S8ModuleBuildProps {
+public class S8ModuleBuildProperties {
 
 
 	public final static String RELATIVE_FILENAME = "build.properties";
 
-
 	public final static String MODULE_JAVA_NAME_KEY = "module.java";
-
-	//public final static String TARGET_KEY = "target";
 
 	public final static String DEPENDENCIES_KEY = "dependencies";
 
@@ -79,7 +75,7 @@ public class S8ModuleBuildProps {
 	 * @param target
 	 * @param directDependencies
 	 */
-	public S8ModuleBuildProps() {
+	public S8ModuleBuildProperties() {
 		super();
 	}
 
@@ -119,80 +115,82 @@ public class S8ModuleBuildProps {
 	}
 
 
-	public static S8ModuleBuildProps load(S8Mode mode, String targetName) throws S8BuildException, IOException {
+	public static S8ModuleBuildProperties load(String targetName) throws S8BuildException, IOException {
+
+		if(targetName == null) { throw new IOException("Missing target name: null arg"); }
+
+		Path path = S8Env.LOCAL.getDevRootPath().resolve(targetName).resolve(RELATIVE_FILENAME);
+
+		if(Files.exists(path)) {
+
+			String filename = path.toString();
+
+			S8ModuleBuildProperties props = new S8ModuleBuildProperties();
+
+			props.targetName = targetName;
 
 
-		Path path = S8Env.LOCAL.getRootPath(mode).resolve(targetName).resolve(RELATIVE_FILENAME);
+			Properties properties = new Properties();
 
-
-
-
-		String filename = path.toString();
-
-		S8ModuleBuildProps config = new S8ModuleBuildProps();
-
-		config.targetName = targetName;
-
-
-		Properties properties = new Properties();
-
-		if(!new File(filename).exists()) {
-			throw new S8BuildException("Missing property file for target = "+targetName+" ("+filename+")");
-		}
-
-		assertPathCaseMatches(path);
-
-		try (FileInputStream fileInputStream = new FileInputStream(filename)){
-
-
-			properties.load(fileInputStream);
-
-		} catch (IOException ex) {
-			System.out.println(ex.getMessage());
-		}
-
-		String moduleJavaName = properties.getProperty(MODULE_JAVA_NAME_KEY);
-		if(moduleJavaName != null) {
-			moduleJavaName = moduleJavaName.trim();
-		}
-		else {
-			throw new IOException("Build file is missing the ${module.java} property, for target = "+targetName);
-		}
-		config.moduleJavaName = moduleJavaName;
-
-		String author = properties.getProperty(AUTHOR_KEY);
-		config.author = author;
-
-		String mainClass = properties.getProperty(MAIN_CLASS_KEY);
-		config.mainClass = mainClass;
-
-
-		String[] dependencies = new String[0];
-		String dependenciesProperty = properties.getProperty(DEPENDENCIES_KEY);
-		if(dependenciesProperty != null) {
-			String[] array = dependenciesProperty.trim().split(" *, *");
-			int nDependencies = array.length;
-			dependencies = new String[nDependencies];
-			for (int i = 0; i < nDependencies; i++) {
-				dependencies[i] = array[i];
+			if(!new File(filename).exists()) {
+				throw new S8BuildException("Missing property file for target = "+targetName+" ("+filename+")");
 			}
-		}
-		config.dependencies = dependencies;
-		/* else: just no dependencies */
+
+			assertPathCaseMatches(path);
+
+			try (FileInputStream fileInputStream = new FileInputStream(filename)){
 
 
-		String moduleWebName = properties.getProperty(MODULE_WEB_NAME);
-		if(moduleWebName != null) {
-			moduleWebName = moduleWebName.trim();
+				properties.load(fileInputStream);
+
+			} catch (IOException ex) {
+				System.out.println(ex.getMessage());
+			}
+
+		
+			String moduleJavaName = properties.getProperty(MODULE_JAVA_NAME_KEY);
+			if(moduleJavaName != null) {
+				moduleJavaName = moduleJavaName.trim();
+			}
+			else {
+				throw new IOException("Build file is missing the ${module.java} property, for target = "+targetName);
+			}
+			props.moduleJavaName = moduleJavaName;
+
+			String author = properties.getProperty(AUTHOR_KEY);
+			props.author = author;
+
+			String mainClass = properties.getProperty(MAIN_CLASS_KEY);
+			props.mainClass = mainClass;
+
+
+			String[] dependencies = new String[0];
+			String dependenciesProperty = properties.getProperty(DEPENDENCIES_KEY);
+			if(dependenciesProperty != null) {
+				String[] array = dependenciesProperty.trim().split(" *, *");
+				int nDependencies = array.length;
+				dependencies = new String[nDependencies];
+				for (int i = 0; i < nDependencies; i++) {
+					dependencies[i] = array[i];
+				}
+			}
+			props.dependencies = dependencies;
+			/* else: just no dependencies */
+
+
+			String moduleWebName = properties.getProperty(MODULE_WEB_NAME);
+			if(moduleWebName != null) {
+				moduleWebName = moduleWebName.trim();
+			}
+			props.moduleWebName = moduleWebName;
+
+
+			/* module name */
+			return props;
 		}
 		else {
-			moduleWebName = targetName;
+			return null;
 		}
-		config.moduleWebName = moduleWebName;
-
-
-		/* module name */
-		return config;
 	}
 
 
@@ -227,6 +225,22 @@ public class S8ModuleBuildProps {
 		}
 
 		System.out.println("✓ Path case is correct: " + realStr);
+	}
+
+
+	public S8ModuleProperties deriveBuilt(String branch, String version) {
+		S8ModuleProperties properties = new S8ModuleProperties();
+		properties.targetName = targetName;
+		properties.moduleJavaName = moduleJavaName;
+		properties.moduleWebName = moduleWebName;
+		properties.moduleAssetsName = moduleAssetsName;
+		properties.author = author;
+		properties.branch = branch;
+		properties.version = version;
+		properties.mainClass = mainClass;
+		properties.dependencies = dependencies;
+
+		return properties;
 	}
 
 }

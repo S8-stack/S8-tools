@@ -7,6 +7,7 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.s8.meta.build.cmd.S8CmdException;
+import com.s8.meta.build.git.LocalGitInfo;
 
 public class S8StackBuilder {
 
@@ -43,47 +44,50 @@ public class S8StackBuilder {
 	 */
 	public void build() throws IOException, S8CmdException, S8BuildException {
 
-		Queue<S8ModuleBuilder> unbuilt = new LinkedList<>();
+		Queue<S8ModuleHandler> toBuild = new LinkedList<>();
 
-		BuildPolicy policy = context.getPolicy();
 
 		requiredTargetNameSet.forEach(targetName -> {
 			try {
-				S8ModuleBuilder moduleBuilder = context.getModuleBuilder(targetName);
-				if(moduleBuilder != null) {
+				S8ModuleHandler moduleHandler = context.getModuleBuilder(targetName, "USER");
+				if(moduleHandler != null) {
 
-					/* moduleBuilder is mandatpry to built */
-					unbuilt.add(moduleBuilder);
+					/* module whose build is forced (requiredTargetNameSet) */
+					toBuild.add(moduleHandler);						
 
-					/* add dependencies */
-
-					moduleBuilder.dependencies.forEachModule(dependency -> {
-						if(policy.isBuildingRequired(dependency)) { unbuilt.add(dependency); }
-					});
+					/* add DEEP dependencies */
+					moduleHandler.dependencies.forEachModule(dependency -> toBuild.add(dependency));
+				}
+				else {
+					System.out.println("(!) Module " + targetName + " was not found (and therefore not built).");
 				}
 			} catch (S8BuildException | IOException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 
 		});
 
 
+		BuildPolicy policy = context.getPolicy();
 		int iStep = 0;
-		while (!unbuilt.isEmpty() && iStep++ < MAX_NB_DEPENDENCIES_STEPS) {
-			S8ModuleBuilder moduleBuilder = unbuilt.poll();
-			if(requiredTargetNameSet.contains(moduleBuilder.targetName) || policy.isBuildingRequired(moduleBuilder)) {
-				if (moduleBuilder.isBuildable()) {
-					moduleBuilder.build();
+		while (!toBuild.isEmpty() && iStep++ < MAX_NB_DEPENDENCIES_STEPS) {
+			S8ModuleHandler moduleHandler = toBuild.poll();
+			if(!policy.isBuildValid(moduleHandler)) {
+				if(moduleHandler.targetName.equals("S8-meta-env")) {
+					System.out.print("S8-meta-env");
+				}
+				if (moduleHandler.isBuildable()) {
+					moduleHandler.build();
 				} 
-				else if (!moduleBuilder.isBuilt()) {
-					unbuilt.add(moduleBuilder);
-				}	
+				else { /* requeue */
+					toBuild.add(moduleHandler);
+				}
 			}
+
 		}
 
 		if(iStep >= MAX_NB_DEPENDENCIES_STEPS) {
-			throw new S8BuildException("Failed to resolve dependencies of the following modules (circular depdendencies?) : " + generateTrace(unbuilt));
+			throw new S8BuildException("Failed to resolve dependencies of the following modules (circular depdendencies?) : \n\n" + generateTrace(toBuild, policy));
 		}
 	}
 
@@ -93,32 +97,54 @@ public class S8StackBuilder {
 
 
 
-	private static String generateTrace(Queue<S8ModuleBuilder> queue) throws S8BuildException, IOException {
+	private static String generateTrace(Queue<S8ModuleHandler> queue, BuildPolicy policy) throws S8BuildException, IOException {
 		StringBuilder b = new StringBuilder();
+		
+		
 		boolean isFirst = true;
-		for(S8ModuleBuilder m : queue) { 
+		
+		
+		for(S8ModuleHandler m : queue) { 
 			if(!isFirst) { b.append(", "); }
 			b.append(m.targetName);
+			
+			b.append("Problem with dependencies: \n");
 			m.dependencies.forEach((name, dependency) -> {
-				b.append(name);
-				b.append(":\n");
-				
-				b.append("\t - isBuilt:");
-				b.append(dependency.isBuilt());
-				b.append("\n");
-				
-				b.append("\t - isBuildable:");
-				try {
-					b.append(dependency.isBuildable());
-				} catch (S8BuildException | IOException e) {
-					e.printStackTrace();
+				if(!policy.isBuildValid(dependency)) {
+					b.append(name);
+					b.append(":\n");
+
+					b.append("\t - git status of the dev code:");
+					b.append(displayGitInfo(dependency.getGitInfo()));
+					b.append("\n");
+					
+					b.append("\t - git status of the prod code code:");
+					b.append(dependency.getBuiltProperties().getBranch());
+					b.append(" [");
+					b.append(dependency.getBuiltProperties().getVersion());
+					b.append("]\n");
+					
+					b.append("\t - hasClasses:");
+					b.append(dependency.hasProdClasses());
+					b.append("\n");
+
+					b.append("\t - isBuildable:");
+					try {
+						b.append(dependency.isBuildable());
+					} catch (S8BuildException | IOException e) {
+						e.printStackTrace();
+					}
+					b.append("\n\n");	
 				}
-				b.append("\n\n");
-				
+
 			});
 			isFirst = false;
 		}
 		return b.toString();
+	}
+	
+	private static String displayGitInfo(LocalGitInfo gitInfo) {
+		return gitInfo.branch + " [ " + gitInfo.fullSha + "]";
 	}
 
 

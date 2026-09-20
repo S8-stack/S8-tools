@@ -9,16 +9,16 @@ import com.s8.meta.build.cmd.S8CmdException;
 import com.s8.meta.build.cmd.S8CmdOutput;
 import com.s8.meta.build.cmd.S8CommandLauncher;
 import com.s8.meta.build.env.S8BuildEnvironment;
+import com.s8.meta.build.git.LocalGitInfo;
 import com.s8.meta.build.io.DevToProdTransfer;
-import com.s8.meta.build.io.IoUtilities;
-import com.s8.meta.build.props.S8ModuleBuildProps;
+import com.s8.meta.build.props.S8ModuleBuildProperties;
+import com.s8.meta.build.props.S8ModuleProperties;
 import com.s8.meta.env.environment.S8Env;
-import com.s8.meta.env.environment.S8Mode;
 
 /**
  * 
  */
-public class S8ModuleBuilder {
+public class S8ModuleHandler {
 
 	public final static String ROOT_BUILD_DIR = "forge";
 
@@ -36,73 +36,74 @@ public class S8ModuleBuilder {
 	public final static String STACK_WEBCLASSES_PATHNAME = "web-classes";
 	public final static String STACK_ASSETS_PATHNAME = "static-assets";
 
-	
-	public final S8BuildContext context;
-	
-
-	public final String targetName;
-	
-	public final String javaName;
-	
-
-	
-	private final S8ModuleBuildProps props;
-	
-	
-	public final S8ModuleDependencies dependencies;
-
-	public final BashGenerator bashGen;
-	
-	public final  ClassPathGen classPathGen;
 
 
 
-	
-	
-	public static S8ModuleBuilder build(S8BuildContext context, String targetName) throws S8BuildException, IOException {
-		
-		boolean hasDevSources = false;
-		boolean hasProdClasses = false;
-		
-		S8ModuleBuildProps props = null;
-		
+
+
+	public static S8ModuleHandler load(S8BuildContext context, String targetName, String initiator) throws S8BuildException, IOException {
+
 		/* determine if building module is required */
-		if(IoUtilities.hasDevSources(targetName)) {
-			props = S8ModuleBuildProps.load(S8Mode.DEV, targetName);
-			hasDevSources = true;
+		S8ModuleBuildProperties buildProperties = S8ModuleBuildProperties.load(targetName);
+
+
+		S8ModuleProperties builtProperties = S8ModuleProperties.load(targetName);
+
+
+
+
+		if(buildProperties == null && builtProperties == null) { 
+			throw new S8BuildException("Unbuildable module, no sources nor classes : "+targetName+ 
+					".\n This module was required by " + initiator); 
 		}
-		
-		if(IoUtilities.hasProdClasses(targetName)) {
-			if(props == null) { props = S8ModuleBuildProps.load(S8Mode.PROD, targetName); }
-			hasProdClasses = true;
-		}
-		
-		if(!hasDevSources && !hasProdClasses) { throw new S8BuildException("Unbuildable module, no sources nor classes : "+targetName); }
-		
-		if(props == null) { throw new S8BuildException("Missing dependency : "+targetName); }
-		
-		if (props.getTargetName() == null) {
+
+		if(buildProperties == null) { throw new S8BuildException("Missing dependency : "+targetName); }
+
+		if (buildProperties.getTargetName() == null) {
 			throw new S8BuildException("[S8ModuleBuilder] config declared module name MUST be non-null.");
 		}
 
-		if (!props.getTargetName().equals(targetName)) {
-			throw new S8BuildException("[S8ModuleBuilder] config declared module name (" + props.getTargetName()
-					+ ") is conflicting with " + "prompted name (" + targetName + ").");
+		if (!buildProperties.getTargetName().equals(targetName)) {
+			throw new S8BuildException("[S8ModuleBuilder] config declared module name (" + buildProperties.getTargetName()
+			+ ") is conflicting with " + "prompted name (" + targetName + ").");
 		}
-		
+
 		System.out.println(targetName + " module : config file loaded");
 		
-		return new S8ModuleBuilder(context, props, hasDevSources, hasProdClasses);
-		
-	}
-	
-	
-	private boolean hasDevSources = false;
-	
-	private boolean hasProdClasses = false;
+		Path path = S8Env.LOCAL.getDevRootPath().resolve(targetName);
+		LocalGitInfo gitInfo = LocalGitInfo.read(path);
 
-	private boolean isBuilt = false;
-	
+		S8ModuleHandler moduleHandler = new S8ModuleHandler(context, gitInfo, buildProperties, builtProperties);
+		moduleHandler.initiator = initiator;
+		return moduleHandler;
+	}
+
+
+	public final S8BuildContext context;
+
+	public String initiator;
+
+	public final String targetName;
+
+	public final String javaName;
+
+
+	private LocalGitInfo gitInfo;
+	/**
+	 * buildProperties == null : 
+	 */
+	private S8ModuleBuildProperties buildProperties;
+
+	private S8ModuleProperties builtProperties;
+
+
+	public final S8ModuleDependencies dependencies;
+
+	public final BashGenerator bashGen;
+
+	public final  ClassPathGen classPathGen;
+
+
 
 	/**
 	 * 
@@ -112,38 +113,63 @@ public class S8ModuleBuilder {
 	 * @throws S8BuildException
 	 * @throws IOException 
 	 */
-	public S8ModuleBuilder(S8BuildContext context, S8ModuleBuildProps props, boolean hasDevSources, boolean hasProdClasses) throws S8BuildException, IOException {
+	public S8ModuleHandler(S8BuildContext context, LocalGitInfo gitInfo,
+			S8ModuleBuildProperties buildProperties, S8ModuleProperties builtProperties) throws S8BuildException, IOException {
 		super();
 
 		this.context = context;
-		this.props = props;
-		this.targetName = props.getTargetName();
-		this.javaName = props.getJavaName();
-		this.hasDevSources = hasDevSources;
-		this.hasProdClasses = hasProdClasses;
-		
-		
+		if(buildProperties != null) {
+			this.targetName = buildProperties.getTargetName();
+			this.javaName = buildProperties.getJavaName();	
+		}
+		else {
+			this.targetName = builtProperties.getTargetName();
+			this.javaName = builtProperties.getJavaName();
+		}
+		this.gitInfo = gitInfo;
+		this.buildProperties = buildProperties;
+		this.builtProperties = builtProperties;
+
+
 		dependencies = new S8ModuleDependencies(context, this);
-		
+
 		classPathGen = new ClassPathGen(this);
-		
+
 		bashGen = new BashGenerator(this);
 	}
-	
-	
-	
 
 
-	public S8ModuleBuildProps getProperties() throws S8BuildException, IOException {
-		return props;
+	public boolean hasDevSources() {
+		return buildProperties != null;
 	}
-	
+
+	public boolean hasProdClasses() {
+		return builtProperties != null;
+	}
+
+	public String[] getDirectDependencies() {
+		if(buildProperties != null) {
+			return buildProperties.getDependencies();
+		}
+		else {
+			return builtProperties.getDependencies();
+		}
+	}
+
+
 
 	public boolean isBuildable() throws S8BuildException, IOException {
-		return hasDevSources && dependencies.isBuildable();
+		return hasDevSources() && dependencies.areValid();
+	}
+	
+	
+	public boolean isBuildUpToDate() {
+		return builtProperties != null && 
+				gitInfo.branch.equals(builtProperties.getBranch()) &&
+				gitInfo.fullSha.equals(builtProperties.getVersion());
 	}
 
-	
+
 	/**
 	 * 
 	 * @return module prod path
@@ -160,8 +186,8 @@ public class S8ModuleBuilder {
 	 * @throws S8BuildException
 	 */
 	public void build() throws IOException, S8CmdException, S8BuildException {
-		
-		
+
+
 
 		Path repositoryPath = S8Env.LOCAL.getDevRootPath().resolve(targetName);
 
@@ -169,8 +195,8 @@ public class S8ModuleBuilder {
 
 		System.out.println("---- <building module: " + targetName + " > ----");
 
-		
-		
+
+
 		cmd.cleanUp("forge", false);
 
 		cmd.createDirectories("forge/java", "forge/classes");
@@ -211,13 +237,13 @@ public class S8ModuleBuilder {
 				// path.toFile().getPath(), /* , dir="${basedir}"> */
 				"--module-path", moduleClassPath, // "${dependencies}" />
 				"-d", CLASSES_PATH, "--module-source-path", SOURCES_PATH, "--module", javaName);
-		
+
 		compileOutput.print("Compile sources");
-		
+
 		if(compileOutput.exitValue != 0) {
 			throw new S8BuildException(compileOutput.errorMessage);
 		}
-		
+
 
 		/*
 		 * <target name="package-jar" depends="compile"> <exec
@@ -229,8 +255,8 @@ public class S8ModuleBuilder {
 		MetaInf metaInf = new MetaInf();
 		metaInf.author = "AlphaVentor";
 		dependencies.forEachTargetName(targetName -> metaInf.dependencies.add("../../" + targetName + "/classes/" + targetName + ".jar"));
-		metaInf.author = props.getAuthor();
-		metaInf.mainClass = props.getMainClass();
+		metaInf.author = buildProperties.getAuthor();
+		metaInf.mainClass = buildProperties.getMainClass();
 		Path manifestAbsolutePath = cmd.path.resolve("forge/meta-inf/MANIFEST.MF");
 		metaInf.generate(manifestAbsolutePath);
 
@@ -248,30 +274,31 @@ public class S8ModuleBuilder {
 
 		S8CmdOutput jarBuildOutput = cmd.run(javaHome + "/bin/jar", "cfm", jarAbsolutePathname, // "${dependencies}" />
 				"forge/meta-inf/MANIFEST.MF", "-C", "forge/classes/" + javaName, ".");
-		
-		
+
+
 		jarBuildOutput.print("create jar");
-		
+
 		if(jarBuildOutput.exitValue != 0) {
 			throw new S8BuildException(compileOutput.errorMessage);
 		}
-		
+
 
 		/* <web-sources> */
-		
+
 
 		DevToProdTransfer transfer = new DevToProdTransfer(targetName);
-		
-		transfer.copyFile("build.properties");
-		
+
+
+		builtProperties = buildProperties.deriveBuilt(gitInfo.branch, gitInfo.fullSha);
+
 		transfer.copyAll("sources", "sources", 256);
-		
+
 		/* transfer guidelines if present */
 		if(transfer.isPresent("guidelines")) {
 			transfer.copyAll("guidelines", "guidelines", 256);	
 		}
-		
-		
+
+
 		if (transfer.isPresent(REPO_WEBSOURCES_PATHNAME)) {
 
 			transfer.createDirectories(STACK_WEBCLASSES_PATHNAME);
@@ -289,13 +316,21 @@ public class S8ModuleBuilder {
 
 		}
 		/* <static-assets> */
+		
+		
+		/* <bash> */
+		if(buildProperties.getMainClass() != null) {
+			new BashGenerator(this).generateExecFile();
+		}
+		
+		/* </bash> */
+		
 
+
+		builtProperties.save();
 		System.out.println("---- </building module: " + targetName + " > ----\n\n");
-
-		isBuilt = true;
-		hasProdClasses = true;
 	}
-	
+
 
 
 
@@ -303,27 +338,23 @@ public class S8ModuleBuilder {
 		return bashGen;
 	}
 
-	
+
 	@Override
 	public String toString() {
 		return targetName;
 	}
 
 
-	
-	public boolean hasDevSources() {
-		return hasDevSources;
-	}
-	
-	public boolean hasProdClasses() {
-		return hasProdClasses;
+
+
+
+	public S8ModuleProperties getBuiltProperties() {
+		return builtProperties;
 	}
 
 
-	public boolean isBuilt() {
-		return isBuilt;
+	public LocalGitInfo getGitInfo() {
+		return gitInfo;
 	}
-
-	
 
 }

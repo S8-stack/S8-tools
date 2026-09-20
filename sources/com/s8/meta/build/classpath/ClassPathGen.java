@@ -4,20 +4,20 @@ import java.io.IOException;
 import java.util.Map.Entry;
 
 import com.s8.meta.build.S8BuildException;
-import com.s8.meta.build.S8ModuleBuilder;
+import com.s8.meta.build.S8ModuleHandler;
 import com.s8.meta.build.S8ModuleDependencies;
 import com.s8.meta.env.environment.S8Env;
 
 public class ClassPathGen {
 
 	
-	public final S8ModuleBuilder moduleBuilder;
+	public final S8ModuleHandler moduleBuilder;
 	
 	
 	
 
 
-	public ClassPathGen(S8ModuleBuilder moduleBuilder) {
+	public ClassPathGen(S8ModuleHandler moduleBuilder) {
 		super();
 		this.moduleBuilder = moduleBuilder;
 	}
@@ -31,12 +31,12 @@ public class ClassPathGen {
 
 		int n = dependencies.getNumber(), i = 0;
 		
-		for (Entry<String, S8ModuleBuilder> entry : dependencies.set()) {
+		for (Entry<String, S8ModuleHandler> entry : dependencies.set()) {
 
 			String dependencyTargetName = entry.getKey();
 			
 			String dependencyPath = S8Env.LOCAL.getProdRootPath().resolve(dependencyTargetName)
-					.resolve(S8ModuleBuilder.STACK_CLASSES_PATHNAME).resolve(dependencyTargetName + S8ModuleBuilder.JAR_EXTENSION).toString();
+					.resolve(S8ModuleHandler.STACK_CLASSES_PATHNAME).resolve(dependencyTargetName + S8ModuleHandler.JAR_EXTENSION).toString();
 
 			classPathBuilder.append(dependencyPath);
 			if (i < n - 1) {

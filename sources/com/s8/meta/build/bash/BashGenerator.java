@@ -12,19 +12,19 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
 import com.s8.meta.build.S8BuildException;
-import com.s8.meta.build.S8ModuleBuilder;
+import com.s8.meta.build.S8ModuleHandler;
 import com.s8.meta.env.environment.S8Env;
 
 public class BashGenerator {
 	
 	
-	public final static String BASH_FILE_SUFFIX = "_exec.sh";
+	public final static String BASH_FILENAME = "_exec.sh";
 	
 
-	public final S8ModuleBuilder moduleBuilder;
+	public final S8ModuleHandler moduleHandler;
 
-	public BashGenerator(S8ModuleBuilder moduleBuilder) {
-		this.moduleBuilder = moduleBuilder;
+	public BashGenerator(S8ModuleHandler moduleBuilder) {
+		this.moduleHandler = moduleBuilder;
 	}
 
 
@@ -35,7 +35,7 @@ public class BashGenerator {
 	 * @throws S8BuildException
 	 * @throws IOException
 	 */
-	public void generateDefaultExecFile() throws S8BuildException, IOException {
+	public void generateExecFile() throws S8BuildException, IOException {
 		generateExecFile(getDefaultExecFilePath());
 	}
 	
@@ -44,7 +44,7 @@ public class BashGenerator {
 	
 	
 	public Path getDefaultExecFilePath() throws S8BuildException, IOException {
-		return moduleBuilder.getProdRootPath().resolve(moduleBuilder.targetName + BASH_FILE_SUFFIX);
+		return moduleHandler.getProdRootPath().resolve(BASH_FILENAME);
 	}
 
 	/**
@@ -59,8 +59,9 @@ public class BashGenerator {
 
 		String cmd = generateCommandLine();
 		
-		writeFile(cmd, path);
-		
+		Files.deleteIfExists(path);
+		Files.writeString(path, cmd, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+
 	}
 	
 	/**
@@ -97,13 +98,13 @@ public class BashGenerator {
 		bashBuilder.append("# Build module path\n");
 		bashBuilder.append("MODULE_PATH=\"");
 		
-		String primaryTarget = moduleBuilder.targetName;
+		String primaryTarget = moduleHandler.targetName;
 		
 		/* primary */
 		bashBuilder.append("$ROOT/"+primaryTarget+"/classes/"+primaryTarget+".jar");
 		
 		/* and dependencies */
-		moduleBuilder.dependencies.forEachModule(target -> {
+		moduleHandler.dependencies.forEachModule(target -> {
 			bashBuilder.append(':');
 			bashBuilder.append("$ROOT/"+target+"/classes/"+target+".jar");
 		});
@@ -111,8 +112,8 @@ public class BashGenerator {
 		
 		/* declare entry point */
 		bashBuilder.append("# Main module and class\n");
-		bashBuilder.append("MAIN_MODULE=\""+moduleBuilder.getProperties().getJavaName()+"\"\n");
-		bashBuilder.append("MAIN_CLASS=\""+moduleBuilder.getProperties().getMainClass()+"\"\n");
+		bashBuilder.append("MAIN_MODULE=\""+moduleHandler.getBuiltProperties().getJavaName()+"\"\n");
+		bashBuilder.append("MAIN_CLASS=\""+moduleHandler.getBuiltProperties().getMainClass()+"\"\n");
 		bashBuilder.append('\n');
 		
 

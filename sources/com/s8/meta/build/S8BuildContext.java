@@ -6,7 +6,7 @@ import java.util.Map;
 
 public class S8BuildContext {
 
-	private final Map<String, S8ModuleBuilder> map = new HashMap<>();
+	private final Map<String, S8ModuleHandler> map = new HashMap<>();
 
 
 	private BuildPolicy policy;
@@ -30,10 +30,11 @@ public class S8BuildContext {
 	 * @throws S8BuildException
 	 * @throws IOException
 	 */
-	public S8ModuleBuilder getModuleBuilder(String targetName) throws S8BuildException, IOException {
+	public S8ModuleHandler getModuleBuilder(String targetName, String initiator) throws S8BuildException, IOException {
 		return map.computeIfAbsent(targetName, name -> {
 			try {
-				return S8ModuleBuilder.build(this,targetName);
+				return S8ModuleHandler.load(this, targetName, initiator);
+				
 			} catch (S8BuildException | IOException e) {
 				e.printStackTrace();
 				return null;
