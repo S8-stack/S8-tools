@@ -57,7 +57,7 @@ public class S8ModuleHandler {
 					".\n This module was required by " + initiator); 
 		}
 
-		if(buildProperties == null) { throw new S8BuildException("Missing dependency : "+targetName); }
+		if(buildProperties == null) { throw new S8BuildException("Missing dependency : "+targetName+ "(initiator: " + initiator +")"); }
 
 		if (buildProperties.getTargetName() == null) {
 			throw new S8BuildException("[S8ModuleBuilder] config declared module name MUST be non-null.");
@@ -164,9 +164,7 @@ public class S8ModuleHandler {
 	
 	
 	public boolean isBuildUpToDate() {
-		return builtProperties != null && 
-				gitInfo.branch.equals(builtProperties.getBranch()) &&
-				gitInfo.fullSha.equals(builtProperties.getVersion());
+		return builtProperties != null && builtProperties.getGitProperties().isMatching(gitInfo);
 	}
 
 
@@ -289,7 +287,7 @@ public class S8ModuleHandler {
 		DevToProdTransfer transfer = new DevToProdTransfer(targetName);
 
 
-		builtProperties = buildProperties.deriveBuilt(gitInfo.branch, gitInfo.fullSha);
+		builtProperties = buildProperties.deriveBuilt(gitInfo.extractProperties());
 
 		transfer.copyAll("sources", "sources", 256);
 

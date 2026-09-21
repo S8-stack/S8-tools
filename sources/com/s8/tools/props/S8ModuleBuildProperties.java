@@ -228,15 +228,14 @@ public class S8ModuleBuildProperties {
 	}
 
 
-	public S8ModuleProperties deriveBuilt(String branch, String version) {
+	public S8ModuleProperties deriveBuilt(GitProperties gitProperties) {
 		S8ModuleProperties properties = new S8ModuleProperties();
 		properties.targetName = targetName;
 		properties.moduleJavaName = moduleJavaName;
 		properties.moduleWebName = moduleWebName;
 		properties.moduleAssetsName = moduleAssetsName;
 		properties.author = author;
-		properties.branch = branch;
-		properties.version = version;
+		properties.git = gitProperties;
 		properties.mainClass = mainClass;
 		properties.dependencies = dependencies;
 

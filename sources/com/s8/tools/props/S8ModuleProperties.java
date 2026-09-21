@@ -32,13 +32,9 @@ public class S8ModuleProperties {
 	public final static String DEPENDENCIES_KEY = "dependencies";
 
 	public final static String AUTHOR_COMMENT = "Author of the package";
-	public final static String AUTHOR_KEY = "author";
+	public final static String AUTHOR_KEY = "git.author";
 
-	public final static String BRANCH_KEY = "branch";
-	public final static String BRANCH_COMMENT= "Git branch";
-	
-	public final static String VERSION_KEY = "version";
-	public final static String VERSION_COMMENT= "Git version number on the branch";
+
 
 	public final static String MAIN_CLASS_KEY = "main";
 	public final static String MAIN_CLASS_COMMENT = "Main class to boot";
@@ -47,6 +43,15 @@ public class S8ModuleProperties {
 	public final static String MODULE_WEB_COMMENT = "The pathname of the module web sources";
 
 
+	/*
+	branch     : main
+	  commit     : 423e491e78401a0d61cba4cdc07b018fdedda76a
+	  short      : 423e491
+	  describe   : 423e491-dirty
+	  dirty      : true
+	  origin     : https://omega0.tail2cbff4.ts.net/S8/S8-tools.git
+	 */
+	
 	/**
 	 * target name
 	 */
@@ -73,16 +78,10 @@ public class S8ModuleProperties {
 	 */
 	String author;
 
-	/**
-	 * GIT branch
-	 */
-	String branch;
+	
+	GitProperties git;
+	
 
-
-	/**
-	 * GIT version on branch
-	 */
-	String version;
 
 	/**
 	 * target name
@@ -95,6 +94,8 @@ public class S8ModuleProperties {
 	 * dependencies
 	 */
 	String[] dependencies;
+
+
 
 	/**
 	 * 
@@ -126,14 +127,9 @@ public class S8ModuleProperties {
 		return author;
 	}
 	
-
-	public String getBranch() {
-		return branch;
-	}
 	
-
-	public String getVersion() {
-		return version;
+	public GitProperties getGitProperties() {
+		return git;
 	}
 
 
@@ -202,11 +198,8 @@ public class S8ModuleProperties {
 		String author = properties.getProperty(AUTHOR_KEY);
 		config.author = author;
 
-		String branch = properties.getProperty(BRANCH_KEY);
-		config.branch = branch;
-		
-		String version = properties.getProperty(VERSION_KEY);
-		config.version = version;
+
+		config.git = GitProperties.load(properties);
 
 		String mainClass = properties.getProperty(MAIN_CLASS_KEY);
 		config.mainClass = mainClass;
@@ -301,13 +294,7 @@ public class S8ModuleProperties {
 			appendProperty(b, AUTHOR_COMMENT, AUTHOR_KEY, author);
 		}
 		
-		if(branch != null) { 
-			appendProperty(b, BRANCH_COMMENT, BRANCH_KEY, branch);
-		}
-		
-		if(version != null) { 
-			appendProperty(b, VERSION_COMMENT, VERSION_KEY, version);
-		}
+		git.save(b);
 		
 		if(mainClass != null) { 
 			appendProperty(b, MAIN_CLASS_COMMENT, MAIN_CLASS_KEY, mainClass);
@@ -324,9 +311,7 @@ public class S8ModuleProperties {
 	public static void appendProperty(StringBuilder builder, String comment, String key, String value) {
 		if(value != null) {
 			if(builder.length() > 0) { builder.append("\n"); }
-			if(comment != null) {
-				builder.append("# "); builder.append(comment); builder.append('\n');
-			}
+			appendComment(builder, comment);
 			builder.append(key); builder.append(" = "); builder.append(value); builder.append('\n');	
 		}
 	}
@@ -334,9 +319,7 @@ public class S8ModuleProperties {
 	public static void appendProperty(StringBuilder builder, String comment, String key, String[] values) {
 		if(values != null && values.length > 0) {
 			if(builder.length() > 0) { builder.append("\n"); }
-			if(comment != null) {
-				builder.append("# "); builder.append(comment); builder.append('\n');
-			}
+			appendComment(builder, comment);
 			builder.append(key); builder.append(" = "); builder.append(values[0]);
 			if(values.length > 1) {
 				for(int i = 1; i < values.length; i++) {
@@ -346,6 +329,14 @@ public class S8ModuleProperties {
 			}
 		}
 	}
+
+	
+	public static void appendComment(StringBuilder builder, String text) {
+		if(text != null) {
+			builder.append("# "); builder.append(text); builder.append('\n');
+		}
+	}
+
 
 
 	

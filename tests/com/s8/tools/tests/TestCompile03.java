@@ -1,4 +1,4 @@
-package com.s8.meta.tests;
+package com.s8.tools.tests;
 
 import java.io.IOException;
 
@@ -8,7 +8,7 @@ import com.s8.tools.S8BuildException;
 import com.s8.tools.S8StackBuilder;
 import com.s8.tools.cmd.S8CmdException;
 
-public class TestBash03 {
+public class TestCompile03 {
 
 	
 	/**
@@ -24,11 +24,14 @@ public class TestBash03 {
 		/* target */
 		//for(String target : targets) { new S8ModuleBuilder(target).build(); }
 		
-		S8BuildContext context = new S8BuildContext(BuildPolicy.MINIMAL);
+
+		S8BuildContext context = new S8BuildContext(BuildPolicy.UPDATE_DEPENDENCIES);
+		//S8BuildContext context = new S8BuildContext(BuildPolicy.LAZY_BUILD);
 		
 		S8StackBuilder stackBuilder = new S8StackBuilder(context, "AV-app");
+		//S8StackBuilder stackBuilder = new S8StackBuilder("S8-core-web-xenon", true);
 		stackBuilder.build();
-		
+
 	}
 
 }

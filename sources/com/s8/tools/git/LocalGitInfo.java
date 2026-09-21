@@ -8,6 +8,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
+import com.s8.tools.props.GitProperties;
+
 
 // -------------------------------------------------------------------------
 // Local git (shells out to the git binary)
@@ -33,6 +35,11 @@ public final class LocalGitInfo {
 		this.describe = describe;
 		this.dirty = dirty;
 		this.originUrl = originUrl;
+	}
+	
+	
+	public GitProperties extractProperties() {
+		return new GitProperties(originUrl.get(), branch, fullSha);
 	}
 
 	public static LocalGitInfo read(Path repoDir) throws IOException {

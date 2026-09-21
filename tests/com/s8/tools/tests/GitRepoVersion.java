@@ -1,7 +1,9 @@
-package com.s8.tools.git;
+package com.s8.tools.tests;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+
+import com.s8.tools.git.LocalGitInfo;
 
 /**
  * Barebone example: inspect a local Git checkout and report its "GitHub version".

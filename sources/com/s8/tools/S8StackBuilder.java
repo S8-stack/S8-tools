@@ -118,11 +118,8 @@ public class S8StackBuilder {
 					b.append(displayGitInfo(dependency.getGitInfo()));
 					b.append("\n");
 					
-					b.append("\t - git status of the prod code code:");
-					b.append(dependency.getBuiltProperties().getBranch());
-					b.append(" [");
-					b.append(dependency.getBuiltProperties().getVersion());
-					b.append("]\n");
+					dependency.getBuiltProperties().getGitProperties().print(b);
+					
 					
 					b.append("\t - hasClasses:");
 					b.append(dependency.hasProdClasses());

@@ -15,8 +15,10 @@ module com.s8.tools {
 	exports com.s8.tools.git;
 	exports com.s8.tools.io;
 	exports com.s8.tools.props;
+
+	exports com.s8.tools.tests;
 	
 	requires com.s8.api;
-	requires com.s8.meta.aluminum;
+	requires com.s8.meta.aluminium;
 	
 }
