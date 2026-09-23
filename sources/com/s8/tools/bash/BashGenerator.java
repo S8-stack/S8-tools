@@ -118,7 +118,7 @@ public class BashGenerator {
 		
 
 		bashBuilder.append("# Run the Java application\n");
-		bashBuilder.append("java --module-path \"$MODULE_PATH\" --module \"$MAIN_MODULE/$MAIN_CLASS\" \"$1\"");
+		bashBuilder.append("\"$JAVA_HOME/bin/java\" --module-path \"$MODULE_PATH\" --module \"$MAIN_MODULE/$MAIN_CLASS\" \"$1\"");
 		
 		String cmd = bashBuilder.toString();
 		

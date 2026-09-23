@@ -103,6 +103,8 @@ public class S8ModuleHandler {
 
 	public final  ClassPathGen classPathGen;
 
+	
+	public boolean hasBeenFreshlyBuilt = false;
 
 
 	/**
@@ -164,7 +166,9 @@ public class S8ModuleHandler {
 	
 	
 	public boolean isBuildUpToDate() {
-		return builtProperties != null && builtProperties.getGitProperties().isMatching(gitInfo);
+		return builtProperties != null && 
+				builtProperties.getGitProperties().isMatching(gitInfo) &&
+				(!gitInfo.dirty || hasBeenFreshlyBuilt);
 	}
 
 
@@ -331,6 +335,7 @@ public class S8ModuleHandler {
 
 
 		builtProperties.save();
+		hasBeenFreshlyBuilt = true;
 		System.out.println("---- </building module: " + targetName + " > ----\n\n");
 	}
 
