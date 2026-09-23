@@ -8,7 +8,7 @@ module com.s8.tools {
 	
 
 	exports com.s8.tools;
-	exports com.s8.tools.bash;
+	exports com.s8.tools.exec;
 	exports com.s8.tools.classpath;
 	exports com.s8.tools.cmd;
 	exports com.s8.tools.env;

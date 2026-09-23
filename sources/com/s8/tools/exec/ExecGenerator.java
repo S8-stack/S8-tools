@@ -1,4 +1,4 @@
-package com.s8.tools.bash;
+package com.s8.tools.exec;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -13,9 +13,11 @@ import java.nio.file.StandardOpenOption;
 
 import com.s8.tools.S8BuildException;
 import com.s8.tools.S8ModuleHandler;
+import com.s8.tools.cmd.S8CmdOutput;
+import com.s8.tools.cmd.S8CommandLauncher;
 import com.s8.tools.env.S8Env;
 
-public class BashGenerator {
+public class ExecGenerator {
 	
 	
 	public final static String BASH_FILENAME = "_exec.sh";
@@ -23,7 +25,7 @@ public class BashGenerator {
 
 	public final S8ModuleHandler moduleHandler;
 
-	public BashGenerator(S8ModuleHandler moduleBuilder) {
+	public ExecGenerator(S8ModuleHandler moduleBuilder) {
 		this.moduleHandler = moduleBuilder;
 	}
 
@@ -62,6 +64,12 @@ public class BashGenerator {
 		Files.deleteIfExists(path);
 		Files.writeString(path, cmd, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
 
+		/* make it executable */
+		S8CmdOutput chmodOutput = new S8CommandLauncher(path.getParent()).run("chmod", "+x", path.toString());
+		if(chmodOutput.exitValue != 0) {
+			chmodOutput.print("chmod");
+			throw new S8BuildException("Failed to make " + path + " executable");
+		}
 	}
 	
 	/**
