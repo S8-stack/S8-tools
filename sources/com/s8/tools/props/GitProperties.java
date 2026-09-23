@@ -81,6 +81,10 @@ public class GitProperties {
 			return false;
 		}
 		
+		if(info.dirty) {
+			return false;
+		}
+		
 		return true;
 	}
 

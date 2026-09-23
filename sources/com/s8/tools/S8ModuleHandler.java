@@ -295,6 +295,11 @@ public class S8ModuleHandler {
 		if(transfer.isPresent("guidelines")) {
 			transfer.copyAll("guidelines", "guidelines", 256);	
 		}
+		
+		/* transfer cli */
+		if(transfer.isPresent("cli")) {
+			transfer.copyAll("cli", "cli", 256);	
+		}
 
 
 		if (transfer.isPresent(REPO_WEBSOURCES_PATHNAME)) {
