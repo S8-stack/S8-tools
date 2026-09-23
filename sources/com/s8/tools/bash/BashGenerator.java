@@ -11,9 +11,9 @@ import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-import com.s8.meta.aluminium.environment.S8Env;
 import com.s8.tools.S8BuildException;
 import com.s8.tools.S8ModuleHandler;
+import com.s8.tools.env.S8Env;
 
 public class BashGenerator {
 	

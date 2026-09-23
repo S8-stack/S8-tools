@@ -18,7 +18,5 @@ module com.s8.tools {
 
 	exports com.s8.tools.tests;
 	
-	requires com.s8.api;
-	requires com.s8.meta.aluminium;
 	
 }
