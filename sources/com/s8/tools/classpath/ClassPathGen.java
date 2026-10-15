@@ -36,7 +36,7 @@ public class ClassPathGen {
 			String dependencyTargetName = entry.getKey();
 			
 			String dependencyPath = S8Env.LOCAL.getProdRootPath().resolve(dependencyTargetName)
-					.resolve(S8ModuleHandler.STACK_CLASSES_PATHNAME).resolve(dependencyTargetName + S8ModuleHandler.JAR_EXTENSION).toString();
+					.resolve(S8ModuleHandler.STACK_CLASSES_PATHNAME).resolve(S8ModuleHandler.getJarName(dependencyTargetName)).toString();
 
 			classPathBuilder.append(dependencyPath);
 			if (i < n - 1) {

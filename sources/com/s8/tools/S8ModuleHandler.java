@@ -83,8 +83,15 @@ public class S8ModuleHandler {
 
 	public String initiator;
 
+	
+	/** the qualified name of the module */
 	public final String targetName;
+	
 
+	
+	/**
+	 * The java module name
+	 */
 	public final String javaName;
 
 
@@ -132,13 +139,25 @@ public class S8ModuleHandler {
 		this.buildProperties = buildProperties;
 		this.builtProperties = builtProperties;
 
-
 		dependencies = new S8ModuleDependencies(context, this);
 
 		classPathGen = new ClassPathGen(this);
 
 		bashGen = new ExecGenerator(this);
 	}
+	
+	
+	
+	public static String getJarName(String targetName) {
+		int i = targetName.lastIndexOf('/');
+		return ((i >= 0) ? targetName.substring(i + 1) : targetName) + JAR_EXTENSION;
+	}
+	
+	public String getJarName() {
+		return getJarName(targetName);
+	}
+	
+	
 
 
 	public boolean hasDevSources() {
@@ -256,15 +275,16 @@ public class S8ModuleHandler {
 
 		MetaInf metaInf = new MetaInf();
 		metaInf.author = "AlphaVentor";
-		dependencies.forEachTargetName(targetName -> metaInf.dependencies.add("../../" + targetName + "/classes/" + targetName + ".jar"));
+		dependencies.forEachTargetName(targetName -> metaInf.dependencies.add("../../" + targetName + "/classes/" + getJarName(targetName)));
 		metaInf.author = buildProperties.getAuthor();
 		metaInf.mainClass = buildProperties.getMainClass();
 		Path manifestAbsolutePath = cmd.path.resolve("forge/meta-inf/MANIFEST.MF");
 		metaInf.generate(manifestAbsolutePath);
 
 		Path moduleStackPath = S8Env.LOCAL.getProdRootPath().resolve(targetName);
+		
 
-		String jarAbsolutePathname = moduleStackPath.resolve(STACK_CLASSES_PATHNAME).resolve(targetName + JAR_EXTENSION)
+		String jarAbsolutePathname = moduleStackPath.resolve(STACK_CLASSES_PATHNAME).resolve(getJarName())
 				.toString();
 
 		/*
