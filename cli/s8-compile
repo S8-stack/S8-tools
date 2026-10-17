@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Usage: S8-compile [options] <module>...
+# Usage: s8-compile [options] <module>...
 #
 # Build the modules (by target name, e.g. S8-core-web-xenon) and their dependencies.
-# 
+#
 # Options:
 # -v, --verbose   Print the build output
 # -l, --lazy      Only build modules that have never been built (BuildPolicy.MINIMAL)
@@ -11,7 +11,7 @@
 #
 # Runs com.s8.tools.S8Tools. Requires:
 #   JAVA_HOME   the JDK
-#   S8_TOOLS    the S8-tools module of the prod stack (e.g. /Users/pc/stack/S8-tools)
+#   S8_TOOLS    the S8-tools module of the prod stack (e.g. /Users/pc/stack/S8/S8-tools)
 
 set -euo pipefail
 

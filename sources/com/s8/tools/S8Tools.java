@@ -9,12 +9,12 @@ import java.util.List;
 import com.s8.tools.cmd.S8CmdException;
 
 /**
- * Command line entry point (see cli/S8-compile)
+ * Command line entry point (see cli/s8-compile)
  */
 public class S8Tools {
 
 	public final static String USAGE = """
-			Usage: S8-compile [options] <module>...
+			Usage: s8-compile [options] <module>...
 
 			Build the modules (by target name, e.g. S8-core-web-xenon) and their dependencies.
 
@@ -58,7 +58,7 @@ public class S8Tools {
 		catch (IOException | S8CmdException | S8BuildException exception) {
 			System.setOut(out);
 			if(isVerbose) { exception.printStackTrace(); }
-			System.err.println("S8-compile: build failed: " + exception.getMessage());
+			System.err.println("s8-compile: build failed: " + exception.getMessage());
 			System.exit(1);
 		}
 
@@ -68,7 +68,7 @@ public class S8Tools {
 
 
 	private static void exitWithUsage(String message) {
-		System.err.println("S8-compile: " + message);
+		System.err.println("s8-compile: " + message);
 		System.err.print(USAGE);
 		System.exit(2);
 	}

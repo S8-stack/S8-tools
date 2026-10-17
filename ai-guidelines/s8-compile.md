@@ -1,0 +1,43 @@
+# s8-compile
+
+`s8-compile` builds one or more S8 modules from the dev tree and publishes them into the prod stack. The entry point is `com.s8.tools.S8Tools`. The shell wrapper is `S8-tools/cli/s8-compile`.
+
+## What it reads
+
+`/etc/s8-conf.properties` defines the two roots:
+
+```
+JAVA_HOME = /Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home
+dev.stack = /Users/pc/codebase
+prod.stack = /Users/pc/stack
+```
+
+A module is named by the `target` line in its `build.properties`, not by its Java module name. For the SVG package that line is `target = S8/S8-pkgs-io-SVG`, so the source tree is `/Users/pc/codebase/S8/S8-pkgs-io-SVG` and the published tree is `/Users/pc/stack/S8/S8-pkgs-io-SVG`.
+
+`build.properties` also lists `module.java`, `dependencies` (other target names), and optionally `module.web` and `main`.
+
+## What it writes
+
+For the requested module, and for any dependency whose published build is older than the dev tree:
+
+1. Copy `sources`, and `demos`, `tools`, `dev-ops` when those folders exist, into `forge/java/<module.java>` inside the dev repo.
+2. Compile with `javac --module-path <dependency jars> -d forge/classes --module-source-path forge/java --module <module.java>`.
+3. Write the jar to `<prod>/<target>/classes/<last-segment>.jar`, for example `/Users/pc/stack/S8/S8-pkgs-io-SVG/classes/S8-pkgs-io-SVG.jar`.
+4. Copy `sources` onto the prod module, and copy `web-sources` onto `<prod>/<target>/web-classes`. Also copies `cli`, `guidelines`, and `static-assets` when present.
+5. Record the git commit in `<prod>/<target>/_module.properties`.
+
+A dependency is rebuilt when it has no prod build, when the recorded commit does not match the dev checkout, or when the dev checkout is dirty. `-l` / `--lazy` skips that and only builds a module that has never been built.
+
+The wrapper itself does not compile `S8-tools`. It runs the jar already published at `$S8_TOOLS/classes/S8-tools.jar`.
+
+## How to run
+
+```bash
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home
+export S8_TOOLS=/Users/pc/stack/S8/S8-tools
+/Users/pc/codebase/S8/S8-tools/cli/s8-compile -v S8/S8-pkgs-io-SVG
+```
+
+`JAVA_HOME` and `S8_TOOLS` are required. `-v` prints the compiler output. Without it, a success is only the line `✓ S8/S8-pkgs-io-SVG up to date`. Several targets can be passed in one invocation.
+
+A server that loaded the module jar from the prod stack serves scripts from `web-classes`. It reads each script into memory on first use and sends `cache-control: public, max-age=2592000`. After a compile that changes JavaScript or CSS, restart the server and hard-reload the browser. A normal reload keeps the previous script.
