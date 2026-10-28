@@ -15,7 +15,7 @@ import com.s8.tools.env.S8Env;
 /**
  * 
  */
-public class S8ModuleStackProperties {
+public class StackS8ModuleProperties {
 
 
 	public final static String RELATIVE_FILENAME = "_module.properties";
@@ -103,7 +103,7 @@ public class S8ModuleStackProperties {
 	 * @param target
 	 * @param directDependencies
 	 */
-	public S8ModuleStackProperties() {
+	public StackS8ModuleProperties() {
 		super();
 	}
 
@@ -148,17 +148,17 @@ public class S8ModuleStackProperties {
 	}
 
 
-	public static S8ModuleStackProperties load(String targetName) throws S8BuildException, IOException {
+	public static StackS8ModuleProperties load(String targetName) throws S8BuildException, IOException {
 		
 		if(targetName == null) { throw new IOException("Missing target name: null arg"); }
 		
-		Path path = S8Env.LOCAL.getProdRootPath().resolve(targetName).resolve(RELATIVE_FILENAME);
+		Path path = S8Env.LOCAL.getStackRootPath().resolve(targetName).resolve(RELATIVE_FILENAME);
 
 		if(!Files.exists(path)) { return null; }
 
 		String filename = path.toString();
 
-		S8ModuleStackProperties config = new S8ModuleStackProperties();
+		StackS8ModuleProperties config = new StackS8ModuleProperties();
 
 		config.targetName = targetName;
 
@@ -272,7 +272,7 @@ public class S8ModuleStackProperties {
 	
 	
 	public void save() throws IOException, S8BuildException {
-		Path path = S8Env.LOCAL.getProdRootPath().resolve(targetName).resolve(RELATIVE_FILENAME);
+		Path path = S8Env.LOCAL.getStackRootPath().resolve(targetName).resolve(RELATIVE_FILENAME);
 		
 		/* clear any previous version */
 		Files.deleteIfExists(path);

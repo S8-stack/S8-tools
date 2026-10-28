@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.s8.tools.env.S8Mode;
+import com.s8.tools.env.Mode;
 import com.s8.tools.io.FormattedFileWriter;
 
 /**
@@ -59,7 +59,7 @@ class MetaInf {
 		}
 		
 		/* specify build mode */
-		fileWriter.append("Build-Mode: " + S8Mode.PROD.key + '\n');	
+		fileWriter.append("Build-Mode: " + Mode.STACK.key + '\n');	
 		
 		if(dependencies.size() > 0) {
 			int n = dependencies.size();

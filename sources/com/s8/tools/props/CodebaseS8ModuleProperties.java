@@ -14,7 +14,7 @@ import com.s8.tools.env.S8Env;
 /**
  * 
  */
-public class S8ModuleCodebaseProperties {
+public class CodebaseS8ModuleProperties {
 
 
 	public final static String RELATIVE_FILENAME = "build.properties";
@@ -25,6 +25,8 @@ public class S8ModuleCodebaseProperties {
 
 	public final static String AUTHOR_KEY = "author";
 
+	public final static String GRADE_KEY = "grade";
+	
 	public final static String MAIN_CLASS_KEY = "main";
 
 	public final static String MODULE_WEB_NAME = "module.web";
@@ -75,7 +77,7 @@ public class S8ModuleCodebaseProperties {
 	 * @param target
 	 * @param directDependencies
 	 */
-	public S8ModuleCodebaseProperties() {
+	public CodebaseS8ModuleProperties() {
 		super();
 	}
 
@@ -115,17 +117,17 @@ public class S8ModuleCodebaseProperties {
 	}
 
 
-	public static S8ModuleCodebaseProperties load(String targetName) throws S8BuildException, IOException {
+	public static CodebaseS8ModuleProperties load(String targetName) throws S8BuildException, IOException {
 
 		if(targetName == null) { throw new IOException("Missing target name: null arg"); }
 
-		Path path = S8Env.LOCAL.getDevRootPath().resolve(targetName).resolve(RELATIVE_FILENAME);
+		Path path = S8Env.LOCAL.getCodebaseRootPath().resolve(targetName).resolve(RELATIVE_FILENAME);
 
 		if(Files.exists(path)) {
 
 			String filename = path.toString();
 
-			S8ModuleCodebaseProperties props = new S8ModuleCodebaseProperties();
+			CodebaseS8ModuleProperties props = new CodebaseS8ModuleProperties();
 
 			props.targetName = targetName;
 
@@ -183,8 +185,7 @@ public class S8ModuleCodebaseProperties {
 				moduleWebName = moduleWebName.trim();
 			}
 			props.moduleWebName = moduleWebName;
-
-
+			
 			/* module name */
 			return props;
 		}
@@ -228,8 +229,8 @@ public class S8ModuleCodebaseProperties {
 	}
 
 
-	public S8ModuleStackProperties deriveBuilt(GitProperties gitProperties) {
-		S8ModuleStackProperties properties = new S8ModuleStackProperties();
+	public StackS8ModuleProperties deriveBuilt(GitProperties gitProperties) {
+		StackS8ModuleProperties properties = new StackS8ModuleProperties();
 		properties.targetName = targetName;
 		properties.moduleJavaName = moduleJavaName;
 		properties.moduleWebName = moduleWebName;
@@ -241,5 +242,9 @@ public class S8ModuleCodebaseProperties {
 
 		return properties;
 	}
+	
+
+	
+	
 
 }

@@ -81,7 +81,7 @@ public class ExecGenerator {
 	 */
 	private String generateCommandLine() throws S8BuildException, IOException {
 		
-		String rootPathname = S8Env.LOCAL.getProdRootPath().toString();
+		String rootPathname = S8Env.LOCAL.getStackRootPath().toString();
 		
 		StringBuilder bashBuilder = new StringBuilder();
 		

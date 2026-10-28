@@ -129,7 +129,7 @@ public class S8Tools {
 		String repository = args[0].replaceAll("/+$", "");
 		if(repository.isEmpty()) { exitStartUsage("missing repository"); }
 
-		Path prodRoot = S8Env.LOCAL.getProdRootPath();
+		Path prodRoot = S8Env.LOCAL.getStackRootPath();
 		if(prodRoot == null) {
 			System.err.println("s8-tools: prod stack is not configured");
 			System.exit(1);

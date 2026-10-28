@@ -35,7 +35,7 @@ public class S8Env {
 	private String logPathname;
 
 
-	private S8ModeProperties[] modes;
+	private StateProperties[] states;
 
 
 
@@ -78,10 +78,10 @@ public class S8Env {
 			this.logPathname = properties.getProperty(LOG_PATHNAME_KEY);
 			
 			
-			modes = new S8ModeProperties[S8Mode.values().length];
+			states = new StateProperties[Mode.values().length];
 
-			for(S8Mode mode : S8Mode.values()) {
-				modes[mode.ordinal()] = S8ModeProperties.parse(properties, mode);
+			for(Mode state : Mode.values()) {
+				states[state.ordinal()] = StateProperties.parse(properties, state);
 			}
 
 			isInitialized = true;
@@ -111,14 +111,14 @@ public class S8Env {
 	}
 	
 
-	public S8ModeProperties getModeProperties(S8Mode mode) {
+	public StateProperties getModeProperties(Mode mode) {
 		initialize();
-		return modes[mode.ordinal()];
+		return states[mode.ordinal()];
 	}
 
 	
 	
-	public Path getRootPath(S8Mode mode) throws IOException {
+	public Path getRootPath(Mode mode) throws IOException {
 		Path path = getModeProperties(mode).stackPath;
 		if(path == null) { 
 			throw new IOException("[S8Env] root path is undefined for mode : "+mode);
@@ -127,14 +127,14 @@ public class S8Env {
 	}
 	
 	
-	public Path getDevRootPath() {
+	public Path getCodebaseRootPath() {
 		initialize();
-		return getModeProperties(S8Mode.DEV).stackPath;
+		return getModeProperties(Mode.CODEBASE).stackPath;
 	}
 	
-	public Path getProdRootPath() {
+	public Path getStackRootPath() {
 		initialize();
-		return getModeProperties(S8Mode.PROD).stackPath;
+		return getModeProperties(Mode.STACK).stackPath;
 	}
 	
 
@@ -142,8 +142,8 @@ public class S8Env {
 	public void print() {
 		initialize();
 		System.out.println("JAVA_HOME: " + javaHome);
-		getModeProperties(S8Mode.DEV).print();
-		getModeProperties(S8Mode.PROD).print();
+		getModeProperties(Mode.CODEBASE).print();
+		getModeProperties(Mode.STACK).print();
 	}
 	
 }

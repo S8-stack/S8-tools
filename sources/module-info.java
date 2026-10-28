@@ -16,7 +16,5 @@ module com.s8.tools {
 	exports com.s8.tools.io;
 	exports com.s8.tools.props;
 
-	/* exports com.s8.tools.tests; */
-	
 	
 }

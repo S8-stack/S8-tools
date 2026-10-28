@@ -22,8 +22,8 @@ public class DevToProdTransfer {
 
 	public DevToProdTransfer(String targetName) {
 		super();
-		this.devRootPath = S8Env.LOCAL.getDevRootPath().resolve(targetName);
-		this.prodRootPath = S8Env.LOCAL.getProdRootPath().resolve(targetName);
+		this.devRootPath = S8Env.LOCAL.getCodebaseRootPath().resolve(targetName);
+		this.prodRootPath = S8Env.LOCAL.getStackRootPath().resolve(targetName);
 	}
 
 	/**

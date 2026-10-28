@@ -4,7 +4,7 @@ package com.s8.tools.env;
 import java.io.IOException;
 
 
-public enum S8Mode {
+public enum Mode {
 
 	UNDEFINED("undefined", 0x22) {
 		@Override
@@ -13,7 +13,7 @@ public enum S8Mode {
 		}
 	},
 	
-	DEV("dev", 0x32) {
+	CODEBASE("codebase", 0x32) {
 		@Override
 		public boolean isJar() {
 			return false;
@@ -21,7 +21,7 @@ public enum S8Mode {
 	},
 	
 	
-	PROD("prod", 0x64) {
+	STACK("stack", 0x64) {
 		@Override
 		public boolean isJar() {
 			return true;
@@ -36,7 +36,7 @@ public enum S8Mode {
 	
 	public final int code;
 	
-	private S8Mode(String key, int code) {
+	private Mode(String key, int code) {
 		this.key = key;
 		this.code = code;
 	}
@@ -49,11 +49,11 @@ public enum S8Mode {
 	 * @return
 	 * @throws IOException
 	 */
-	public static S8Mode fromCode(int code) throws IOException {
+	public static Mode fromCode(int code) throws IOException {
 		switch(code) {
 		case 0x22 : return UNDEFINED;
-		case 0x32 : return DEV;
-		case 0x64 : return PROD;
+		case 0x32 : return CODEBASE;
+		case 0x64 : return STACK;
 		default : throw new IOException("Unsupported mode code : " + code);
 		}
 	}
@@ -61,23 +61,18 @@ public enum S8Mode {
 	
 	
 
-	public static S8Mode parse(String prop) {
+	public static Mode parse(String prop) {
 		switch(prop) {
 		
-		case "dev" :
-		case "d" :
-		case "Dev" :
-		case "DEV" :
-			return S8Mode.DEV;
+		case "dev", "d", "Dev", "DEV" :
+		case "code", "codeabse", "CODE", "CODEBASE" :
+			return Mode.CODEBASE;
 
-		case "prod" :
-		case "p" :
-		case "Prod" :
-		case "PROD" :
-			return S8Mode.PROD;
+		case "prod", "p", "Prod", "PROD" :
+		case "STACK", "stack" :
+			return Mode.STACK;
 
-
-		default :  return S8Mode.UNDEFINED;
+		default :  return Mode.UNDEFINED;
 		}
 
 	}

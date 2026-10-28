@@ -7,29 +7,28 @@ import java.util.Properties;
 /**
  * 
  */
-public class S8ModeProperties {
+public class StateProperties {
 	
-	public final static String STACK_PATH_KEY = ".stack";
-	
-	//public final static String CONFIG_PATH_KEY = ".config";
+	public final static String ROOT_PATHNAME_KEY = ".root";
 	
 	
-	public static S8ModeProperties parse(Properties properties, S8Mode mode) {
+	
+	public static StateProperties parse(Properties properties, Mode mode) {
 		
 		String pathname;
 		
-		pathname = properties.getProperty(mode.key + STACK_PATH_KEY);
+		pathname = properties.getProperty(mode.key + ROOT_PATHNAME_KEY);
 		Path stackPath = pathname != null ? Path.of(pathname) : null;
 		
 		/*
 		pathname = properties.getProperty(mode.key + CONFIG_PATH_KEY);
 		Path configPath = pathname != null ? Path.of(pathname) : null;
 		*/
-		return new S8ModeProperties(mode, stackPath);
+		return new StateProperties(mode, stackPath);
 	}
 	
 
-	public S8Mode mode;
+	public Mode mode;
 	
 	public final Path stackPath;
 	
@@ -41,7 +40,7 @@ public class S8ModeProperties {
 	 * @param codeRoot
 	 * @param dbRoot
 	 */
-	public S8ModeProperties(S8Mode mode, Path stackPath) {
+	public StateProperties(Mode mode, Path stackPath) {
 		super();
 		this.mode = mode;
 		this.stackPath = stackPath;

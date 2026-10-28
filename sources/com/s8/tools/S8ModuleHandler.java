@@ -12,8 +12,8 @@ import com.s8.tools.env.S8Env;
 import com.s8.tools.exec.ExecGenerator;
 import com.s8.tools.git.LocalGitInfo;
 import com.s8.tools.io.DevToProdTransfer;
-import com.s8.tools.props.S8ModuleCodebaseProperties;
-import com.s8.tools.props.S8ModuleStackProperties;
+import com.s8.tools.props.CodebaseS8ModuleProperties;
+import com.s8.tools.props.StackS8ModuleProperties;
 
 /**
  * 
@@ -44,10 +44,10 @@ public class S8ModuleHandler {
 	public static S8ModuleHandler load(S8BuildContext context, String targetName, String initiator) throws S8BuildException, IOException {
 
 		/* determine if building module is required */
-		S8ModuleCodebaseProperties buildProperties = S8ModuleCodebaseProperties.load(targetName);
+		CodebaseS8ModuleProperties buildProperties = CodebaseS8ModuleProperties.load(targetName);
 
 
-		S8ModuleStackProperties builtProperties = S8ModuleStackProperties.load(targetName);
+		StackS8ModuleProperties builtProperties = StackS8ModuleProperties.load(targetName);
 
 
 
@@ -70,7 +70,7 @@ public class S8ModuleHandler {
 
 		System.out.println(targetName + " module : config file loaded");
 		
-		Path path = S8Env.LOCAL.getDevRootPath().resolve(targetName);
+		Path path = S8Env.LOCAL.getCodebaseRootPath().resolve(targetName);
 		LocalGitInfo gitInfo = LocalGitInfo.read(path);
 
 		S8ModuleHandler moduleHandler = new S8ModuleHandler(context, gitInfo, buildProperties, builtProperties);
@@ -99,9 +99,9 @@ public class S8ModuleHandler {
 	/**
 	 * buildProperties == null : 
 	 */
-	private S8ModuleCodebaseProperties codebaseProperties;
+	private CodebaseS8ModuleProperties codebaseProperties;
 
-	private S8ModuleStackProperties stackProperties;
+	private StackS8ModuleProperties stackProperties;
 
 
 	public final S8ModuleDependencies dependencies;
@@ -123,7 +123,7 @@ public class S8ModuleHandler {
 	 * @throws IOException 
 	 */
 	public S8ModuleHandler(S8BuildContext context, LocalGitInfo gitInfo,
-			S8ModuleCodebaseProperties codebaseProperties, S8ModuleStackProperties stackProperties) throws S8BuildException, IOException {
+			CodebaseS8ModuleProperties codebaseProperties, StackS8ModuleProperties stackProperties) throws S8BuildException, IOException {
 		super();
 
 		this.context = context;
@@ -200,7 +200,7 @@ public class S8ModuleHandler {
 	 * @return module prod path
 	 */
 	public Path getProdRootPath() {
-		return S8Env.LOCAL.getProdRootPath().resolve(targetName);
+		return S8Env.LOCAL.getStackRootPath().resolve(targetName);
 	}
 
 
@@ -214,7 +214,7 @@ public class S8ModuleHandler {
 
 
 
-		Path repositoryPath = S8Env.LOCAL.getDevRootPath().resolve(targetName);
+		Path repositoryPath = S8Env.LOCAL.getCodebaseRootPath().resolve(targetName);
 
 		S8CommandLauncher cmd = new S8CommandLauncher(repositoryPath);
 
@@ -285,7 +285,7 @@ public class S8ModuleHandler {
 		Path manifestAbsolutePath = cmd.path.resolve("forge/meta-inf/MANIFEST.MF");
 		metaInf.generate(manifestAbsolutePath);
 
-		Path moduleStackPath = S8Env.LOCAL.getProdRootPath().resolve(targetName);
+		Path moduleStackPath = S8Env.LOCAL.getStackRootPath().resolve(targetName);
 		
 
 		String jarAbsolutePathname = moduleStackPath.resolve(STACK_CLASSES_PATHNAME).resolve(getJarName())
@@ -380,7 +380,7 @@ public class S8ModuleHandler {
 
 
 
-	public S8ModuleStackProperties getBuiltProperties() {
+	public StackS8ModuleProperties getBuiltProperties() {
 		return stackProperties;
 	}
 

@@ -15,7 +15,7 @@ public class IoUtilities {
 	 * @return
 	 */
 	public static boolean hasDevSources(String target) {
-		return isDirectoryExisting(S8Env.LOCAL.getDevRootPath().resolve(target));
+		return isDirectoryExisting(S8Env.LOCAL.getCodebaseRootPath().resolve(target));
 	}
 
 
@@ -24,7 +24,7 @@ public class IoUtilities {
 	 * @return
 	 */
 	public static boolean hasProdClasses(String target) {
-		return isDirectoryExisting(S8Env.LOCAL.getProdRootPath().resolve(target));
+		return isDirectoryExisting(S8Env.LOCAL.getStackRootPath().resolve(target));
 	}
 
 
