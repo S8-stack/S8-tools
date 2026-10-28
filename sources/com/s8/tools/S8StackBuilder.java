@@ -73,10 +73,8 @@ public class S8StackBuilder {
 		int iStep = 0;
 		while (!toBuild.isEmpty() && iStep < MAX_NB_DEPENDENCIES_STEPS) {
 			S8ModuleHandler moduleHandler = toBuild.poll();
-			if(policy == BuildPolicy.FORCE && requiredTargetNameSet.contains(moduleHandler.targetName)) {
-				moduleHandler.build();
-			}
-			else if(!moduleHandler.isBuildUpToDate()) {
+			if(!moduleHandler.isBuildUpToDate() || 
+					(policy == BuildPolicy.FORCE && requiredTargetNameSet.contains(moduleHandler.targetName))) {
 				if (moduleHandler.isBuildable()) {
 					moduleHandler.build();
 				} 
