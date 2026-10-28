@@ -134,11 +134,8 @@ public class S8ModuleDependencies {
 		/* build dependencencies */
 		explore(); 
 
-		BuildPolicy policy = context.getPolicy();
-
 		for(S8ModuleHandler moduleBuilder : deepDependencies.values()) { 
-			if(!policy.isBuildValid(moduleBuilder)) { 
-				return false; } /* otherwise, ok */
+			if(!moduleBuilder.isBuildUpToDate()) { return false; } /* otherwise, ok */
 		} 
 
 		return true;

@@ -12,8 +12,8 @@ import com.s8.tools.env.S8Env;
 import com.s8.tools.exec.ExecGenerator;
 import com.s8.tools.git.LocalGitInfo;
 import com.s8.tools.io.DevToProdTransfer;
-import com.s8.tools.props.S8ModuleBuildProperties;
-import com.s8.tools.props.S8ModuleProperties;
+import com.s8.tools.props.S8ModuleCodebaseProperties;
+import com.s8.tools.props.S8ModuleStackProperties;
 
 /**
  * 
@@ -44,10 +44,10 @@ public class S8ModuleHandler {
 	public static S8ModuleHandler load(S8BuildContext context, String targetName, String initiator) throws S8BuildException, IOException {
 
 		/* determine if building module is required */
-		S8ModuleBuildProperties buildProperties = S8ModuleBuildProperties.load(targetName);
+		S8ModuleCodebaseProperties buildProperties = S8ModuleCodebaseProperties.load(targetName);
 
 
-		S8ModuleProperties builtProperties = S8ModuleProperties.load(targetName);
+		S8ModuleStackProperties builtProperties = S8ModuleStackProperties.load(targetName);
 
 
 
@@ -99,9 +99,9 @@ public class S8ModuleHandler {
 	/**
 	 * buildProperties == null : 
 	 */
-	private S8ModuleBuildProperties buildProperties;
+	private S8ModuleCodebaseProperties codebaseProperties;
 
-	private S8ModuleProperties builtProperties;
+	private S8ModuleStackProperties stackProperties;
 
 
 	public final S8ModuleDependencies dependencies;
@@ -123,21 +123,21 @@ public class S8ModuleHandler {
 	 * @throws IOException 
 	 */
 	public S8ModuleHandler(S8BuildContext context, LocalGitInfo gitInfo,
-			S8ModuleBuildProperties buildProperties, S8ModuleProperties builtProperties) throws S8BuildException, IOException {
+			S8ModuleCodebaseProperties codebaseProperties, S8ModuleStackProperties stackProperties) throws S8BuildException, IOException {
 		super();
 
 		this.context = context;
-		if(buildProperties != null) {
-			this.targetName = buildProperties.getTargetName();
-			this.javaName = buildProperties.getJavaName();	
+		if(codebaseProperties != null) {
+			this.targetName = codebaseProperties.getTargetName();
+			this.javaName = codebaseProperties.getJavaName();	
 		}
 		else {
-			this.targetName = builtProperties.getTargetName();
-			this.javaName = builtProperties.getJavaName();
+			this.targetName = stackProperties.getTargetName();
+			this.javaName = stackProperties.getJavaName();
 		}
 		this.gitInfo = gitInfo;
-		this.buildProperties = buildProperties;
-		this.builtProperties = builtProperties;
+		this.codebaseProperties = codebaseProperties;
+		this.stackProperties = stackProperties;
 
 		dependencies = new S8ModuleDependencies(context, this);
 
@@ -157,23 +157,27 @@ public class S8ModuleHandler {
 		return getJarName(targetName);
 	}
 	
+	public String getFolderName() {
+		return targetName;
+	}
+	
 	
 
 
 	public boolean hasDevSources() {
-		return buildProperties != null;
+		return codebaseProperties != null;
 	}
 
 	public boolean hasProdClasses() {
-		return builtProperties != null;
+		return stackProperties != null;
 	}
 
 	public String[] getDirectDependencies() {
-		if(buildProperties != null) {
-			return buildProperties.getDependencies();
+		if(codebaseProperties != null) {
+			return codebaseProperties.getDependencies();
 		}
 		else {
-			return builtProperties.getDependencies();
+			return stackProperties.getDependencies();
 		}
 	}
 
@@ -185,8 +189,8 @@ public class S8ModuleHandler {
 	
 	
 	public boolean isBuildUpToDate() {
-		return builtProperties != null && 
-				builtProperties.getGitProperties().isMatching(gitInfo) &&
+		return stackProperties != null && 
+				stackProperties.getGitProperties().isMatching(gitInfo) &&
 				(!gitInfo.dirty || hasBeenFreshlyBuilt);
 	}
 
@@ -276,8 +280,8 @@ public class S8ModuleHandler {
 		MetaInf metaInf = new MetaInf();
 		metaInf.author = "AlphaVentor";
 		dependencies.forEachTargetName(targetName -> metaInf.dependencies.add("../../" + targetName + "/classes/" + getJarName(targetName)));
-		metaInf.author = buildProperties.getAuthor();
-		metaInf.mainClass = buildProperties.getMainClass();
+		metaInf.author = codebaseProperties.getAuthor();
+		metaInf.mainClass = codebaseProperties.getMainClass();
 		Path manifestAbsolutePath = cmd.path.resolve("forge/meta-inf/MANIFEST.MF");
 		metaInf.generate(manifestAbsolutePath);
 
@@ -311,7 +315,7 @@ public class S8ModuleHandler {
 		DevToProdTransfer transfer = new DevToProdTransfer(targetName);
 
 
-		builtProperties = buildProperties.deriveBuilt(gitInfo.extractProperties());
+		stackProperties = codebaseProperties.deriveBuilt(gitInfo.extractProperties());
 
 		transfer.copyAll("sources", "sources", 256);
 
@@ -346,7 +350,7 @@ public class S8ModuleHandler {
 		
 		
 		/* <bash> */
-		if(buildProperties.getMainClass() != null) {
+		if(codebaseProperties.getMainClass() != null) {
 			new ExecGenerator(this).generateExecFile();
 		}
 		
@@ -354,7 +358,7 @@ public class S8ModuleHandler {
 		
 
 
-		builtProperties.save();
+		stackProperties.save();
 		hasBeenFreshlyBuilt = true;
 		System.out.println("---- </building module: " + targetName + " > ----\n\n");
 	}
@@ -376,8 +380,8 @@ public class S8ModuleHandler {
 
 
 
-	public S8ModuleProperties getBuiltProperties() {
-		return builtProperties;
+	public S8ModuleStackProperties getBuiltProperties() {
+		return stackProperties;
 	}
 
 

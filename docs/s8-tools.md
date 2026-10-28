@@ -1,6 +1,8 @@
-# s8-compile
+# s8-tools
 
-`s8-compile` builds one or more S8 modules from the dev tree and publishes them into the prod stack. The entry point is `com.s8.tools.S8Tools`. The shell wrapper is `S8-tools/cli/s8-compile`.
+`s8-tools` is the command line for the S8 build tools. The entry point is `com.s8.tools.S8Tools`. The shell wrapper is `S8-tools/cli/s8-tools`.
+
+`s8-tools compile` builds one or more S8 modules from the dev tree and publishes them into the prod stack. `s8-tools stop` stops the local server.
 
 ## What it reads
 
@@ -35,9 +37,25 @@ The wrapper itself does not compile `S8-tools`. It runs the jar already publishe
 ```bash
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home
 export S8_TOOLS=/Users/pc/stack/S8/S8-tools
-/Users/pc/codebase/S8/S8-tools/cli/s8-compile -v S8/S8-pkgs-io-SVG
+s8-tools compile -v S8/S8-pkgs-io-SVG
 ```
 
 `JAVA_HOME` and `S8_TOOLS` are required. `-v` prints the compiler output. Without it, a success is only the line `✓ S8/S8-pkgs-io-SVG up to date`. Several targets can be passed in one invocation.
 
-A server that loaded the module jar from the prod stack serves scripts from `web-classes`. It reads each script into memory on first use and sends `cache-control: public, max-age=2592000`. After a compile that changes JavaScript or CSS, restart the server and hard-reload the browser. A normal reload keeps the previous script.
+A server that loaded the module jar from the prod stack serves scripts from `web-classes`. It reads each script into memory on first use and sends `cache-control: public, max-age=2592000`. After a compile that changes JavaScript or CSS, stop the server and start it again, then hard-reload the browser. A normal reload keeps the previous script.
+
+## start
+
+```bash
+s8-tools start Qx/Qx-ng-plants-geo2d
+```
+
+This runs `bash` on `<prod stack>/<repository>/_exec.sh`, the script written when the module is built with a `main` class. Words after the repository are passed to that script.
+
+## stop
+
+```bash
+s8-tools stop
+```
+
+This connects to the local server agent at `/tmp/agent-server.socket`, sends `SHUTDOWN`, and prints the reply (`HAS_SHUTDOWN` when the server exits). The exchange is the one implemented by `LocalAgent.requestShutdown`.

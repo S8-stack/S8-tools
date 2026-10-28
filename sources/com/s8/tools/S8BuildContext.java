@@ -9,19 +9,13 @@ public class S8BuildContext {
 	private final Map<String, S8ModuleHandler> map = new HashMap<>();
 
 
-	private BuildPolicy policy;
 
-
-	public S8BuildContext(BuildPolicy policy) {
+	public S8BuildContext() {
 		super();
-		this.policy = policy;
 	}
 
 
 	
-	
-
-
 
 	/**
 	 * 
@@ -40,12 +34,6 @@ public class S8BuildContext {
 				return null;
 			}
 		});
-	}
-
-
-
-	public BuildPolicy getPolicy() {
-		return policy;
 	}
 
 

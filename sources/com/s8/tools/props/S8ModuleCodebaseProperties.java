@@ -14,7 +14,7 @@ import com.s8.tools.env.S8Env;
 /**
  * 
  */
-public class S8ModuleBuildProperties {
+public class S8ModuleCodebaseProperties {
 
 
 	public final static String RELATIVE_FILENAME = "build.properties";
@@ -75,7 +75,7 @@ public class S8ModuleBuildProperties {
 	 * @param target
 	 * @param directDependencies
 	 */
-	public S8ModuleBuildProperties() {
+	public S8ModuleCodebaseProperties() {
 		super();
 	}
 
@@ -115,7 +115,7 @@ public class S8ModuleBuildProperties {
 	}
 
 
-	public static S8ModuleBuildProperties load(String targetName) throws S8BuildException, IOException {
+	public static S8ModuleCodebaseProperties load(String targetName) throws S8BuildException, IOException {
 
 		if(targetName == null) { throw new IOException("Missing target name: null arg"); }
 
@@ -125,7 +125,7 @@ public class S8ModuleBuildProperties {
 
 			String filename = path.toString();
 
-			S8ModuleBuildProperties props = new S8ModuleBuildProperties();
+			S8ModuleCodebaseProperties props = new S8ModuleCodebaseProperties();
 
 			props.targetName = targetName;
 
@@ -228,8 +228,8 @@ public class S8ModuleBuildProperties {
 	}
 
 
-	public S8ModuleProperties deriveBuilt(GitProperties gitProperties) {
-		S8ModuleProperties properties = new S8ModuleProperties();
+	public S8ModuleStackProperties deriveBuilt(GitProperties gitProperties) {
+		S8ModuleStackProperties properties = new S8ModuleStackProperties();
 		properties.targetName = targetName;
 		properties.moduleJavaName = moduleJavaName;
 		properties.moduleWebName = moduleWebName;

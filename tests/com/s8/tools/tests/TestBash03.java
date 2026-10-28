@@ -24,9 +24,9 @@ public class TestBash03 {
 		/* target */
 		//for(String target : targets) { new S8ModuleBuilder(target).build(); }
 		
-		S8BuildContext context = new S8BuildContext(BuildPolicy.MINIMAL);
+		S8BuildContext context = new S8BuildContext();
 		
-		S8StackBuilder stackBuilder = new S8StackBuilder(context, "AV-app");
+		S8StackBuilder stackBuilder = new S8StackBuilder(context, BuildPolicy.FORCE, "AV-app");
 		stackBuilder.build();
 		
 	}

@@ -89,32 +89,27 @@ public class ExecGenerator {
 		/* declare bash */
 		bashBuilder.append("#!/bin/bash\n\n");
 		
-		/* arguments */
-		bashBuilder.append("# Check if an argument is provided\n");
-		bashBuilder.append("if [ $# -eq 0 ]; then\n");
-		bashBuilder.append("    echo \"Error: Please provide an argument\"\n");
-		bashBuilder.append("    echo \"Usage: $0 <argument>\"\n");
-		bashBuilder.append("    exit 1\n");
-		bashBuilder.append("fi\n\n");
-
-		
 		/* declare root path */
 		bashBuilder.append("# Declare root path\n");
 		bashBuilder.append("ROOT=\"" + rootPathname + "\"\n\n");
 		
 		/* declare root path */
 		bashBuilder.append("# Build module path\n");
+		/*
+		 * One jar per source line. The backslash stays inside the double quotes:
+		 * bash drops that backslash and the following newline, so MODULE_PATH
+		 * is a single line of colon-separated paths.
+		 */
 		bashBuilder.append("MODULE_PATH=\"");
 		
-		String primaryTarget = moduleHandler.targetName;
 		
 		/* primary */
-		bashBuilder.append("$ROOT/"+primaryTarget+"/classes/"+primaryTarget+".jar");
+		bashBuilder.append(getJarQualifiedFilename(moduleHandler));
 		
 		/* and dependencies */
 		moduleHandler.dependencies.forEachModule(target -> {
-			bashBuilder.append(':');
-			bashBuilder.append("$ROOT/"+target+"/classes/"+target+".jar");
+			bashBuilder.append(":\\\n");
+			bashBuilder.append(getJarQualifiedFilename(target));
 		});
 		bashBuilder.append("\"\n\n");
 		
@@ -126,7 +121,7 @@ public class ExecGenerator {
 		
 
 		bashBuilder.append("# Run the Java application\n");
-		bashBuilder.append("\"$JAVA_HOME/bin/java\" --module-path \"$MODULE_PATH\" --module \"$MAIN_MODULE/$MAIN_CLASS\" \"$1\"");
+		bashBuilder.append("\"$JAVA_HOME/bin/java\" --module-path \"$MODULE_PATH\" --module \"$MAIN_MODULE/$MAIN_CLASS\" \"$@\"");
 		
 		String cmd = bashBuilder.toString();
 		
@@ -135,6 +130,10 @@ public class ExecGenerator {
 		
 	}
 	
+	
+	public static String getJarQualifiedFilename(S8ModuleHandler handler) {
+		return "$ROOT/"+handler.getFolderName()+"/classes/"+handler.getJarName();
+	}
 	
 	
 	public static void writeFile(String content, Path path) throws IOException {

@@ -1,7 +1,6 @@
 package com.s8.tools;
 
 import java.io.IOException;
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Set;
@@ -13,9 +12,11 @@ public class S8StackBuilder {
 
 
 	private final S8BuildContext context;
+	
+	private final BuildPolicy policy;
 
 
-	private final Set<String> requiredTargetNameSet = new HashSet<>();
+	private final Set<String> requiredTargetNameSet;
 
 
 
@@ -25,10 +26,11 @@ public class S8StackBuilder {
 	 * @throws S8BuildException
 	 * @throws IOException
 	 */
-	public S8StackBuilder(S8BuildContext context, String... requiredTargetNames) throws S8BuildException, IOException {
+	public S8StackBuilder(S8BuildContext context, BuildPolicy policy, String... requiredTargetNames) throws S8BuildException, IOException {
 		super();
 		this.context = context;
-		for(String targetName : requiredTargetNames) { requiredTargetNameSet.add(targetName); }
+		this.policy = policy;
+		requiredTargetNameSet = Set.of(requiredTargetNames);
 	}
 
 
@@ -68,14 +70,13 @@ public class S8StackBuilder {
 		});
 
 
-		BuildPolicy policy = context.getPolicy();
 		int iStep = 0;
-		while (!toBuild.isEmpty() && iStep++ < MAX_NB_DEPENDENCIES_STEPS) {
+		while (!toBuild.isEmpty() && iStep < MAX_NB_DEPENDENCIES_STEPS) {
 			S8ModuleHandler moduleHandler = toBuild.poll();
-			if(!policy.isBuildValid(moduleHandler)) {
-				if(moduleHandler.targetName.equals("S8-meta-env")) {
-					System.out.print("S8-meta-env");
-				}
+			if(policy == BuildPolicy.FORCE && requiredTargetNameSet.contains(moduleHandler.targetName)) {
+				moduleHandler.build();
+			}
+			else if(!moduleHandler.isBuildUpToDate()) {
 				if (moduleHandler.isBuildable()) {
 					moduleHandler.build();
 				} 
@@ -83,11 +84,11 @@ public class S8StackBuilder {
 					toBuild.add(moduleHandler);
 				}
 			}
-
+			iStep++;
 		}
 
 		if(iStep >= MAX_NB_DEPENDENCIES_STEPS) {
-			throw new S8BuildException("Failed to resolve dependencies of the following modules (circular depdendencies?) : \n\n" + generateTrace(toBuild, policy));
+			throw new S8BuildException("Failed to resolve dependencies of the following modules (circular depdendencies?) : \n\n" + generateTrace(toBuild));
 		}
 	}
 
@@ -97,7 +98,7 @@ public class S8StackBuilder {
 
 
 
-	private static String generateTrace(Queue<S8ModuleHandler> queue, BuildPolicy policy) throws S8BuildException, IOException {
+	private static String generateTrace(Queue<S8ModuleHandler> queue) throws S8BuildException, IOException {
 		StringBuilder b = new StringBuilder();
 		
 		
@@ -110,7 +111,7 @@ public class S8StackBuilder {
 			
 			b.append("Problem with dependencies: \n");
 			m.dependencies.forEach((name, dependency) -> {
-				if(!policy.isBuildValid(dependency)) {
+				if(!dependency.isBuildUpToDate()) {
 					b.append(name);
 					b.append(":\n");
 

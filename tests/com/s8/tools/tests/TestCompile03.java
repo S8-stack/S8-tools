@@ -25,10 +25,10 @@ public class TestCompile03 {
 		//for(String target : targets) { new S8ModuleBuilder(target).build(); }
 		
 
-		S8BuildContext context = new S8BuildContext(BuildPolicy.UPDATE_DEPENDENCIES);
+		S8BuildContext context = new S8BuildContext();
 		//S8BuildContext context = new S8BuildContext(BuildPolicy.LAZY_BUILD);
 		
-		S8StackBuilder stackBuilder = new S8StackBuilder(context, "AV-app");
+		S8StackBuilder stackBuilder = new S8StackBuilder(context, BuildPolicy.FORCE, "AV-app");
 		//S8StackBuilder stackBuilder = new S8StackBuilder("S8-core-web-xenon", true);
 		stackBuilder.build();
 

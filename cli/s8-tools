@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 #
-# Usage: s8-compile [options] <module>...
+# Usage: s8-tools <verb> ...
 #
-# Build the modules (by target name, e.g. S8-core-web-xenon) and their dependencies.
+# Verbs:
+#   compile [options] <module>...   Build the modules and their dependencies
+#   start <repository>              Run the repository's _exec.sh
+#   stop                            Stop the local server
 #
-# Options:
-# -v, --verbose   Print the build output
-# -l, --lazy      Only build modules that have never been built (BuildPolicy.MINIMAL)
-# -h, --help      Print this help
+# compile options:
+#   -v, --verbose   Print the build output
+#   -l, --lazy      Only build modules that have never been built (BuildPolicy.MINIMAL)
+#   -h, --help      Print this help
 #
 # Runs com.s8.tools.S8Tools. Requires:
 #   JAVA_HOME   the JDK

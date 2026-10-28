@@ -15,7 +15,7 @@ import com.s8.tools.env.S8Env;
 /**
  * 
  */
-public class S8ModuleProperties {
+public class S8ModuleStackProperties {
 
 
 	public final static String RELATIVE_FILENAME = "_module.properties";
@@ -103,7 +103,7 @@ public class S8ModuleProperties {
 	 * @param target
 	 * @param directDependencies
 	 */
-	public S8ModuleProperties() {
+	public S8ModuleStackProperties() {
 		super();
 	}
 
@@ -148,7 +148,7 @@ public class S8ModuleProperties {
 	}
 
 
-	public static S8ModuleProperties load(String targetName) throws S8BuildException, IOException {
+	public static S8ModuleStackProperties load(String targetName) throws S8BuildException, IOException {
 		
 		if(targetName == null) { throw new IOException("Missing target name: null arg"); }
 		
@@ -158,7 +158,7 @@ public class S8ModuleProperties {
 
 		String filename = path.toString();
 
-		S8ModuleProperties config = new S8ModuleProperties();
+		S8ModuleStackProperties config = new S8ModuleStackProperties();
 
 		config.targetName = targetName;
 
