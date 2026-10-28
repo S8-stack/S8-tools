@@ -34,7 +34,8 @@ public class StackS8ModuleProperties {
 	public final static String AUTHOR_COMMENT = "Author of the package";
 	public final static String AUTHOR_KEY = "git.author";
 
-
+	public final static String GRADE_COMMENT = "The maturity of the package";
+	public final static String GRADE_KEY = "grade";
 
 	public final static String MAIN_CLASS_KEY = "main";
 	public final static String MAIN_CLASS_COMMENT = "Main class to boot";
@@ -77,6 +78,11 @@ public class StackS8ModuleProperties {
 	 * target name
 	 */
 	String author;
+
+	/**
+	 * grade
+	 */
+	String grade;
 
 	
 	GitProperties git;
@@ -197,7 +203,10 @@ public class StackS8ModuleProperties {
 
 		String author = properties.getProperty(AUTHOR_KEY);
 		config.author = author;
-
+		
+		String grade = properties.getProperty(GRADE_KEY);
+		config.grade = grade;
+		
 
 		config.git = GitProperties.load(properties);
 
@@ -292,6 +301,10 @@ public class StackS8ModuleProperties {
 		
 		if(author != null) { 
 			appendProperty(b, AUTHOR_COMMENT, AUTHOR_KEY, author);
+		}
+		
+		if(grade != null) { 
+			appendProperty(b, GRADE_COMMENT, GRADE_KEY, grade);
 		}
 		
 		git.save(b);

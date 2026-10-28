@@ -315,7 +315,7 @@ public class S8ModuleHandler {
 		DevToProdTransfer transfer = new DevToProdTransfer(targetName);
 
 
-		stackProperties = codebaseProperties.deriveBuilt(gitInfo.extractProperties());
+		stackProperties = codebaseProperties.deriveStack(gitInfo.extractProperties());
 
 		transfer.copyAll("sources", "sources", 256);
 

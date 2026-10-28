@@ -62,6 +62,11 @@ public class CodebaseS8ModuleProperties {
 	/**
 	 * target name
 	 */
+	private String grade;
+
+	/**
+	 * target name
+	 */
 	private String mainClass;
 
 
@@ -99,6 +104,10 @@ public class CodebaseS8ModuleProperties {
 
 	public String getAuthor() {
 		return author;
+	}
+	
+	public String getGrade() {
+		return grade;
 	}
 
 
@@ -161,6 +170,9 @@ public class CodebaseS8ModuleProperties {
 
 			String author = properties.getProperty(AUTHOR_KEY);
 			props.author = author;
+
+			String grade = properties.getProperty(GRADE_KEY);
+			props.grade = grade;
 
 			String mainClass = properties.getProperty(MAIN_CLASS_KEY);
 			props.mainClass = mainClass;
@@ -229,13 +241,14 @@ public class CodebaseS8ModuleProperties {
 	}
 
 
-	public StackS8ModuleProperties deriveBuilt(GitProperties gitProperties) {
+	public StackS8ModuleProperties deriveStack(GitProperties gitProperties) {
 		StackS8ModuleProperties properties = new StackS8ModuleProperties();
 		properties.targetName = targetName;
 		properties.moduleJavaName = moduleJavaName;
 		properties.moduleWebName = moduleWebName;
 		properties.moduleAssetsName = moduleAssetsName;
 		properties.author = author;
+		properties.grade = grade;
 		properties.git = gitProperties;
 		properties.mainClass = mainClass;
 		properties.dependencies = dependencies;
