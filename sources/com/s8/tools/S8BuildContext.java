@@ -25,7 +25,7 @@ public class S8BuildContext {
 	 * @throws IOException
 	 */
 	public S8ModuleHandler getModuleBuilder(String targetName, String initiator) throws S8BuildException, IOException {
-		return map.computeIfAbsent(targetName, name -> {
+		return map.computeIfAbsent(targetName, _ -> {
 			try {
 				return S8ModuleHandler.load(this, targetName, initiator);
 				
