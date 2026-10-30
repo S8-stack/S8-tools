@@ -1,26 +1,61 @@
-#!/usr/bin/env bash
+#!/usr/bin/env zsh
 #
 # Usage: s8-tools <verb> ...
 #
 # Verbs:
 #   compile [options] <module>...   Build the modules and their dependencies
-#   start <repository>              Run the repository's _exec.sh
+#   start <repository> [argument...]
+#                                   Run the repository's _exec.sh
 #   stop                            Stop the local server
 #
 # compile options:
 #   -v, --verbose   Print the build output
-#   -l, --lazy      Only build modules that have never been built (BuildPolicy.MINIMAL)
+#   -l, --lazy      Only build modules that have never been built
 #   -h, --help      Print this help
 #
-# Runs com.s8.tools.S8Tools. Requires:
-#   JAVA_HOME   the JDK
-#   S8_TOOLS    the S8-tools module of the prod stack (e.g. /Users/pc/stack/S8/S8-tools)
+# Runs com.s8.tools.S8Tools from the jar published at
+# $S8_TOOLS/classes/S8-tools.jar.
+#
+# JAVA_HOME defaults to Temurin 25. S8_TOOLS defaults to
+# <stack.root>/S8/S8-tools from /etc/s8-conf.properties.
 
-set -euo pipefail
+emulate -L zsh
+setopt err_exit nounset pipe_fail
 
-: "${JAVA_HOME:?JAVA_HOME must be set}"
-: "${S8_TOOLS:?S8_TOOLS must be set to the S8-tools module of the prod stack}"
+if [[ -z ${JAVA_HOME-} ]]; then
+	JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home
+fi
+export JAVA_HOME
 
-exec "$JAVA_HOME/bin/java" \
-	--module-path "$S8_TOOLS/classes/S8-tools.jar" \
-	--module com.s8.tools/com.s8.tools.S8Tools "$@"
+if [[ -z ${S8_TOOLS-} && -r /etc/s8-conf.properties ]]; then
+	line=$(grep -E '^[[:space:]]*stack\.root[[:space:]]*=' /etc/s8-conf.properties || true)
+	line=${line#*=}
+	line=${${line##[[:space:]]}%%[[:space:]]}
+	if [[ -n $line ]]; then
+		S8_TOOLS=${line}/S8/S8-tools
+	fi
+fi
+
+if [[ -z ${S8_TOOLS-} ]]; then
+	print -u2 's8-tools: S8_TOOLS must be set to the S8-tools module of the prod stack'
+	exit 1
+fi
+export S8_TOOLS
+
+java=${JAVA_HOME}/bin/java
+jar=${S8_TOOLS}/classes/S8-tools.jar
+
+if [[ ! -x $java ]]; then
+	print -u2 "s8-tools: java not found: $java"
+	exit 1
+fi
+
+if [[ ! -f $jar ]]; then
+	print -u2 "s8-tools: missing $jar"
+	exit 1
+fi
+
+exec $java \
+	--module-path $jar \
+	--module com.s8.tools/com.s8.tools.S8Tools \
+	"$@"
