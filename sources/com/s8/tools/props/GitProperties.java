@@ -52,32 +52,39 @@ public class GitProperties {
 	}
 	
 	
-	public boolean isMatching(LocalGitInfo info) {
+	public boolean isMatching(LocalGitInfo info, boolean isVerbose) {
+		
 		
 		if(info.originUrl.get()!=null && origin!=null) {
 			if(!info.originUrl.get().equals(origin)) {
+				if(isVerbose) { System.out.println("Git not matching for origin : stack = " +  origin + ", codebase = " + info.originUrl.get()); }
 				return false;
 			}
 		}
 		else {
+			if(isVerbose) { System.out.println("Git not matching for origin : stack = " +  origin + ", codebase = " + info.originUrl.get()); }
 			return false;
 		}
 		
 		if(info.branch!=null && branch!=null) {
 			if(!info.branch.equals(branch)) {
+				if(isVerbose) { System.out.println("Git not matching for branch : stack = " +  branch + ", codebase = " + info.branch); }
 				return false;
 			}
 		}
 		else {
+			if(isVerbose) { System.out.println("Git not matching for branch : stack = " +  branch + ", codebase = " + info.branch); }
 			return false;
 		}
 		
 		if(info.fullSha!=null && commit!=null) {
 			if(!info.fullSha.equals(commit)) {
+				if(isVerbose) { System.out.println("Git not matching for commit : stack = " +  commit + ", codebase = " + info.fullSha); }
 				return false;
 			}
 		}
 		else {
+			if(isVerbose) { System.out.println("Git not matching for commit : stack = " +  commit + ", codebase = " + info.fullSha); }
 			return false;
 		}
 		

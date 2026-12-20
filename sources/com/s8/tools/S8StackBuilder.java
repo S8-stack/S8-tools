@@ -73,7 +73,7 @@ public class S8StackBuilder {
 		int iStep = 0;
 		while (!toBuild.isEmpty() && iStep < MAX_NB_DEPENDENCIES_STEPS) {
 			S8ModuleHandler moduleHandler = toBuild.poll();
-			if(!moduleHandler.isBuildUpToDate() || 
+			if(!moduleHandler.isBuildUpToDate(true) || 
 					(policy == BuildPolicy.FORCE && requiredTargetNameSet.contains(moduleHandler.targetName))) {
 				if (moduleHandler.isBuildable()) {
 					moduleHandler.build();
@@ -109,7 +109,7 @@ public class S8StackBuilder {
 			
 			b.append("Problem with dependencies: \n");
 			m.dependencies.forEach((name, dependency) -> {
-				if(!dependency.isBuildUpToDate()) {
+				if(!dependency.isBuildUpToDate(true)) {
 					b.append(name);
 					b.append(":\n");
 

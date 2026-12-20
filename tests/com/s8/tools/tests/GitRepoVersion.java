@@ -42,8 +42,8 @@ public class GitRepoVersion {
         System.out.println("  branch     : " + local.branch);
         System.out.println("  commit     : " + local.fullSha);
         System.out.println("  short      : " + local.shortSha);
-        System.out.println("  describe   : " + local.describe);
-        System.out.println("  dirty      : " + local.dirty);
+        System.out.println("  describe   : " + local.describe());
+        System.out.println("  dirty      : " + local.isDirty());
         System.out.println("  origin     : " + local.originUrl.orElse("(no origin remote)"));
 
        

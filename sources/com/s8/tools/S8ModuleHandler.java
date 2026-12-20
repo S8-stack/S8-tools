@@ -188,10 +188,24 @@ public class S8ModuleHandler {
 	}
 	
 	
-	public boolean isBuildUpToDate() {
-		return stackProperties != null && 
-				stackProperties.getGitProperties().isMatching(gitInfo) &&
-				(!gitInfo.dirty || hasBeenFreshlyBuilt);
+	public boolean isBuildUpToDate(boolean isVerbose) {
+		if(isVerbose) { System.out.print("> " + targetName + " isBuildUpToDate ? "); }
+	
+		if(stackProperties == null) {
+			if(isVerbose) { System.out.println("no : stackProperties == null"); }
+			return false;
+		}
+		else if(!stackProperties.getGitProperties().isMatching(gitInfo, true)) {
+			return false;
+		}
+		else if(!hasBeenFreshlyBuilt && gitInfo.isDirty()) {
+			if(isVerbose) { System.out.println("no : !hasBeenFreshlyBuilt && gitInfo.isDirty()"); }
+			return false;
+		}
+		else {
+			if(isVerbose) { System.out.println("yes"); }
+			return true;
+		}
 	}
 
 

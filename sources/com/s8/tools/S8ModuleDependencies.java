@@ -135,7 +135,7 @@ public class S8ModuleDependencies {
 		explore(); 
 
 		for(S8ModuleHandler moduleBuilder : deepDependencies.values()) { 
-			if(!moduleBuilder.isBuildUpToDate()) { return false; } /* otherwise, ok */
+			if(!moduleBuilder.isBuildUpToDate(false)) { return false; } /* otherwise, ok */
 		} 
 
 		return true;
