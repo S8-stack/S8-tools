@@ -13,6 +13,7 @@ import com.s8.tools.agent.LocalServerAgent;
 import com.s8.tools.cmd.S8CmdException;
 import com.s8.tools.env.S8Env;
 import com.s8.tools.exec.ExecGenerator;
+import com.s8.tools.git.CodebaseUpdater;
 
 /**
  * Command line entry point (see cli/s8-tools)
@@ -26,6 +27,7 @@ public class S8Tools {
 			  compile [options] <module>...   Build the modules and their dependencies
 			  start <repository>              Run the repository's _exec.sh
 			  stop                            Stop the local server
+			  update-codebase                 Run git pull on all the repositories of the codebase
 
 			  -h, --help                      Print this help
 			""";
@@ -61,6 +63,18 @@ public class S8Tools {
 			""";
 
 
+	public final static String UPDATE_CODEBASE_USAGE = """
+			Usage: s8-tools update-codebase
+
+			Run git pull on all the repositories of the codebase (the
+			directories holding a .git, up to two levels below the
+			codebase root). Repositories without an origin remote are
+			skipped. Exit status is 1 if a pull has failed.
+
+			  -h, --help      Print this help
+			""";
+
+
 	public static void main(String[] args) {
 		if(args.length == 0) { exitWithUsage("missing verb"); }
 
@@ -69,6 +83,7 @@ public class S8Tools {
 		case "compile" -> compile(rest);
 		case "start" -> start(rest);
 		case "stop" -> stop(rest);
+		case "update-codebase" -> updateCodebase(rest);
 		case "-h", "--help", "help" -> { System.out.print(USAGE); System.exit(0); }
 		default -> exitWithUsage("unknown verb: " + args[0]);
 		}
@@ -185,6 +200,30 @@ public class S8Tools {
 	}
 
 
+	private static void updateCodebase(String[] args) {
+		for(String arg : args) {
+			switch(arg) {
+			case "-h", "--help" -> { System.out.print(UPDATE_CODEBASE_USAGE); System.exit(0); }
+			default -> exitUpdateCodebaseUsage("unexpected argument: " + arg);
+			}
+		}
+
+		Path codebaseRoot = S8Env.LOCAL.getCodebaseRootPath();
+		if(codebaseRoot == null) {
+			System.err.println("s8-tools: codebase is not configured");
+			System.exit(1);
+		}
+
+		try {
+			if(!CodebaseUpdater.update(codebaseRoot.normalize(), System.out)) { System.exit(1); }
+		}
+		catch (IOException exception) {
+			System.err.println("s8-tools: update-codebase failed: " + exception.getMessage());
+			System.exit(1);
+		}
+	}
+
+
 	private static void exitWithUsage(String message) {
 		System.err.println("s8-tools: " + message);
 		System.err.print(USAGE);
@@ -209,6 +248,13 @@ public class S8Tools {
 	private static void exitStopUsage(String message) {
 		System.err.println("s8-tools: " + message);
 		System.err.print(STOP_USAGE);
+		System.exit(2);
+	}
+
+
+	private static void exitUpdateCodebaseUsage(String message) {
+		System.err.println("s8-tools: " + message);
+		System.err.print(UPDATE_CODEBASE_USAGE);
 		System.exit(2);
 	}
 }

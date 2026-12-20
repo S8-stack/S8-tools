@@ -2,7 +2,7 @@
 
 `s8-tools` is the command line for the S8 build tools. The entry point is `com.s8.tools.S8Tools`. The shell wrapper is `S8-tools/cli/s8-tools`.
 
-`s8-tools compile` builds one or more S8 modules from the dev tree and publishes them into the prod stack. `s8-tools stop` stops the local server.
+`s8-tools compile` builds one or more S8 modules from the dev tree and publishes them into the prod stack. `s8-tools stop` stops the local server. `s8-tools update-codebase` runs `git pull` on every repository of the dev tree.
 
 ## What it reads
 
@@ -59,3 +59,21 @@ s8-tools stop
 ```
 
 This connects to the local server agent at `/tmp/agent-server.socket`, sends `SHUTDOWN`, and prints the reply (`HAS_SHUTDOWN` when the server exits). The exchange is the one implemented by `LocalAgent.requestShutdown`.
+
+## update-codebase
+
+```bash
+s8-tools update-codebase
+```
+
+This runs `git pull` in every repository of the dev tree. A repository is a directory holding a `.git`, at most two levels below the codebase root, for example `/Users/pc/codebase/S8/S8-API`. Eight pulls run at the same time. One line is printed per repository, in name order, then a summary:
+
+```
+✓ S8/S8-API        already up to date
+↑ S8/S8-tools      db74147 -> 4c1e9aa
+– S8/S8-scratch    no origin remote
+```
+
+`↑` is a repository that moved to a new commit, `–` one that was skipped because it has no `origin` remote, `✗` a failed pull, followed by what git printed. The exit status is 1 when a pull failed.
+
+The pulls are not interactive: a repository that would ask for credentials fails instead of waiting, and a pull that needs a merge commit keeps git's default message.

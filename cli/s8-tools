@@ -7,6 +7,8 @@
 #   start <repository> [argument...]
 #                                   Run the repository's _exec.sh
 #   stop                            Stop the local server
+#   update-codebase                 Run git pull on all the repositories of the
+#                                   codebase
 #
 # compile options:
 #   -v, --verbose   Print the build output
